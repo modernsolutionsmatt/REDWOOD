@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SYNDICATE ALPHA | GRIM REAPER v2 — 95% POP Matrix</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  /* SYNDICATE ALPHA FAMILY THEME — HIMALAYA */
+  --bg:#05070b;
+  --panel:#0a0f18;
+  --border:#182033;
+
+  --gold:#f0c040;
+  --gold2:#d4a520;
+  --green:#2ef2b4;
+  --red:#ff4f6d;
+  --blue:#60a5fa;
+  --purple:#b07cff;
+  --orange:#ff7a3d;
+  --cyan:#5eead4;
+  --text:#c9d1d9;
+  --muted:#64748b;
+  --white:#f2f7ff;
+
+  --mono:'Space Mono',monospace;
+  --cond:'Barlow Condensed',sans-serif;
+
+  /* GRIM REAPER ACCENTS */
+  --reaper:#ff4f6d;    /* Blood Red */
+  --reaper2:#b91c1c;   /* Deep Crimson */
+  --scythe:#fca5a5;    /* Bright Edge */
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(255,79,109,0.08), transparent 60%),
+    radial-gradient(1000px 600px at 80% 8%, rgba(240,192,64,0.08), transparent 55%),
+    radial-gradient(900px 500px at 60% 0%, rgba(176,124,255,0.05), transparent 58%),
+    linear-gradient(180deg, #05070b 0%, #070b12 45%, #05070b 100%);
+  color:var(--text);
+  font-family:var(--mono);
+  min-height:100vh;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(255,255,255,0.012) 80px, rgba(255,255,255,0.012) 81px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+body::after{
+  content:'';
+  position:fixed;
+  left:-5vw; right:-5vw; bottom:-10vh;
+  height:52vh;
+  pointer-events:none;
+  z-index:0;
+  opacity:0.55;
+  background:
+    radial-gradient(900px 420px at 28% 48%, rgba(255,255,255,0.05), transparent 60%),
+    radial-gradient(800px 360px at 65% 44%, rgba(255,79,109,0.08), transparent 62%),
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(5,7,11,0.92) 70%, rgba(5,7,11,1) 100%);
+  clip-path:polygon(0% 82%, 6% 68%, 13% 76%, 22% 50%, 30% 74%, 38% 44%, 48% 72%, 58% 46%, 67% 70%, 78% 52%, 88% 74%, 100% 60%, 100% 100%, 0% 100%);
+  filter:contrast(1.05) saturate(1.05);
+}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+#header,#terminal,.main{position:relative;z-index:2}
+
+/* HEADER */
+#header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 24px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(10,14,22,0.96), rgba(10,14,22,0.80));
+  backdrop-filter: blur(8px);
+  z-index:100;
+}
+
+.logo{
+  font-family:var(--cond);
+  font-weight:900;
+  font-size:20px;
+  letter-spacing:3px;
+  color:var(--reaper);
+  text-transform:uppercase;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+.logo .family{
+  color:var(--gold);
+  font-weight:900;
+  letter-spacing:2px;
+  font-size:12px;
+  opacity:0.9;
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.pill{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(0,0,0,0.55);
+  border:1px solid rgba(24,32,51,0.9);
+  border-radius:999px;
+  padding:6px 10px;
+}
+
+.pill label{
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-family:var(--cond);
+}
+
+.pill input, .pill select{
+  height:22px;
+  background:transparent;
+  border:1px solid rgba(24,32,51,0.9);
+  color:var(--white);
+  border-radius:999px;
+  padding:0 10px;
+  outline:none;
+  font-family:var(--mono);
+  font-size:11px;
+}
+
+.pill select option{background:#070b12;color:var(--white)}
+
+.btn{
+  background:linear-gradient(180deg, rgba(255,79,109,0.95), rgba(185,28,28,0.9));
+  color:#fff;
+  border:none;
+  padding:8px 14px;
+  font-family:var(--mono);
+  font-weight:800;
+  cursor:pointer;
+  border-radius:12px;
+  font-size:12px;
+  transition:0.15s ease;
+  box-shadow:0 0 0 1px rgba(255,79,109,0.25) inset;
+}
+.btn:hover{filter:brightness(1.15); box-shadow:0 0 15px rgba(255,79,109,0.4);}
+.btn:active{transform:translateY(1px)}
+
+.btn.secondary{
+  background:rgba(0,0,0,0.45);
+  color:var(--white);
+  border:1px solid rgba(24,32,51,0.9);
+  box-shadow:none;
+}
+.btn.secondary:hover{border-color:var(--reaper)}
+
+/* TERMINAL STRIP */
+#terminal{
+  border-bottom:1px solid var(--border);
+  padding:10px 24px;
+  background:linear-gradient(180deg, rgba(10,14,22,0.88), rgba(10,14,22,0.55));
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.term-tag{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:11px;
+  color:var(--reaper);
+  border:1px solid rgba(255,79,109,0.30);
+  padding:3px 10px;
+  border-radius:999px;
+  background:rgba(255,79,109,0.06);
+}
+.term-text{
+  font-size:12px;
+  color:rgba(201,209,217,0.9);
+  line-height:1.35;
+  flex:1;
+}
+
+/* MAIN GRID */
+.main{
+  padding:18px 24px 26px;
+  flex:1;
+}
+.grid{
+  display:grid;
+  grid-template-columns: 320px 1.6fr 1.2fr;
+  gap:16px;
+  align-items:start;
+}
+@media (max-width:1200px){
+  .grid{grid-template-columns:1fr; }
+}
+
+.card{
+  background:rgba(10,15,24,0.78);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: 0 20px 70px rgba(0,0,0,0.35);
+}
+
+.card-h{
+  padding:14px;
+  border-bottom:1px solid rgba(24,32,51,0.75);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:linear-gradient(180deg, rgba(255,79,109,0.06), rgba(10,15,24,0.0));
+}
+.card-title{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:12px;
+  color:rgba(242,247,255,0.92);
+}
+.card-title .accent{color:var(--reaper);font-weight:900}
+.card-sub{font-size:11px;color:var(--muted);}
+
+.card-b{padding:14px;}
+
+/* BADGES & GAUGES */
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 10px;border-radius:999px;
+  font-size:11px;
+  border:1px solid rgba(24,32,51,0.9);
+  background:rgba(0,0,0,0.40);
+  color:rgba(201,209,217,0.88);
+}
+.badge.reaper{border-color:rgba(255,79,109,0.35); background:rgba(255,79,109,0.06); color:var(--scythe);}
+.badge.ok{border-color:rgba(46,242,180,0.35); background:rgba(46,242,180,0.06); color:var(--green);}
+
+.kv{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+.kv .row{
+  background:rgba(0,0,0,0.40);
+  border:1px solid rgba(24,32,51,0.85);
+  border-radius:12px;
+  padding:10px;
+}
+.kv .k{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--cond);}
+.kv .v{margin-top:6px;font-size:14px;font-weight:800;color:var(--white);font-family:var(--mono);}
+.kv.single{grid-template-columns: 1fr;}
+
+.hr{height:1px;background:rgba(24,32,51,0.75);margin:14px 0;}
+
+.gauge{
+  display:flex;align-items:center;gap:12px;
+  padding:12px; border-radius:14px;
+  border:1px solid rgba(24,32,51,0.9);
+  background:rgba(0,0,0,0.42);
+}
+.gauge .label{min-width:110px;}
+.gauge .label .k{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--cond);}
+.gauge .label .v{margin-top:4px;font-size:14px;font-weight:900;color:var(--white);font-family:var(--mono);}
+.bar{height:10px; flex:1; border-radius:999px; background:rgba(24,32,51,0.9); overflow:hidden; border:1px solid rgba(255,255,255,0.06);}
+.fill{height:100%; width:0%; transition: width 400ms ease;}
+.fill.reaper{background:linear-gradient(90deg, rgba(240,192,64,0.9), rgba(255,79,109,0.95));}
+
+/* TABLES */
+.table-wrap{
+  border:1px solid rgba(24,32,51,0.85);
+  border-radius:14px;
+  overflow:hidden;
+  background:rgba(0,0,0,0.35);
+}
+table{width:100%; border-collapse:collapse; font-size:11px;}
+th, td{padding:9px 10px; border-bottom:1px solid rgba(24,32,51,0.65); text-align:left; white-space:nowrap;}
+th{
+  font-family:var(--cond); font-weight:900; letter-spacing:1.5px;
+  text-transform:uppercase; font-size:10px; color:rgba(201,209,217,0.85);
+  background:rgba(0,0,0,0.18);
+}
+tr:hover td{background:rgba(255,79,109,0.06); cursor:pointer;}
+tr.selected td{background:rgba(255,79,109,0.15); border-bottom-color:var(--reaper);}
+td.good{color:var(--green);font-weight:800}
+td.bad{color:var(--reaper);font-weight:800}
+
+/* BLUEPRINT PRE */
+.pre{
+  white-space:pre-wrap; font-family:var(--mono); font-size:12px;
+  line-height:1.5; color:rgba(242,247,255,0.92); background:rgba(0,0,0,0.42);
+  border:1px solid rgba(24,32,51,0.9); border-radius:14px;
+  padding:12px; max-height:380px; overflow:auto;
+}
+
+/* INPUT FORMS */
+.form-grp{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;}
+.form-grp label{font-size:10px; color:var(--muted); font-family:var(--cond); letter-spacing:1px; text-transform:uppercase;}
+.form-grp select, .form-grp input{
+  background:rgba(0,0,0,0.5); border:1px solid rgba(24,32,51,0.9);
+  color:var(--white); padding:8px 10px; border-radius:8px;
+  font-family:var(--mono); font-size:12px; outline:none;
+}
+.form-grp select:focus, .form-grp input:focus{border-color:var(--reaper);}
+</style>
+</head>
+
+<body>
+  <div id="header">
+    <div class="logo">
+      GRIM REAPER <span class="family">SYNDICATE ALPHA v2</span>
+    </div>
+
+    <div class="header-right">
+      <div class="pill">
+        <label>Tradier API</label>
+        <input id="tradierToken" type="password" placeholder="Bearer Token..." style="width:140px">
+      </div>
+      <div class="pill">
+        <label>Symbol</label>
+        <input id="symbol" placeholder="SPY" value="SPY" style="width:80px;text-transform:uppercase;font-weight:900;text-align:center;">
+        <button class="btn" id="runBtn">SCYTHE THE CHAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="terminal">
+    <div class="term-tag">POP ISOLATION</div>
+    <div class="term-text">
+      ▶ HUNTING &ge;95% PROBABILITY OF PROFIT. COLLECTING PENNIES IN FRONT OF THE STEAMROLLER. HARD STOPS MANDATORY.
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">Scythe</span> Config</div>
+            <div class="card-sub">Isolation parameters</div>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="form-grp">
+            <label>Target POP (%)</label>
+            <input type="number" id="cfgPop" value="95" min="70" max="99">
+          </div>
+          <div class="form-grp">
+            <label>Spread Type</label>
+            <select id="cfgType">
+              <option value="put_credit">Put Credit Spread (Bullish/Neutral)</option>
+              <option value="call_credit">Call Credit Spread (Bearish/Neutral)</option>
+              <option value="put_debit">Put Debit Spread (Bearish DITM)</option>
+              <option value="call_debit">Call Debit Spread (Bullish DITM)</option>
+            </select>
+          </div>
+          <div class="form-grp">
+            <label>Spread Width ($)</label>
+            <select id="cfgWidth">
+              <option value="1">1.00</option>
+              <option value="5" selected>5.00</option>
+              <option value="10">10.00</option>
+            </select>
+          </div>
+          <div class="form-grp">
+            <label>DTE Range (Days)</label>
+            <select id="cfgDte">
+              <option value="0-7">0 - 7 (0DTE/Weekly)</option>
+              <option value="14-45" selected>14 - 45 (Standard)</option>
+              <option value="45-90">45 - 90 (Macro)</option>
+            </select>
+          </div>
+          
+          <div class="hr"></div>
+          <div style="font-size:10px; color:var(--muted); line-height:1.4;">
+            * A 95% POP requires selling options around the 5 Delta mark. For credit spreads, risk will heavily outweigh reward. Risk management must be absolute.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">The</span> Graveyard</div>
+            <div class="card-sub">Spreads meeting &ge;95% survival criteria</div>
+          </div>
+          <span class="badge reaper" id="scanBadge">STATUS: IDLE</span>
+        </div>
+
+        <div class="card-b">
+          <div class="table-wrap" style="max-height: 500px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Exp / DTE</th>
+                  <th>Legs (Short/Long)</th>
+                  <th>POP %</th>
+                  <th>Net Prem</th>
+                  <th>Max Risk</th>
+                  <th>ROI %</th>
+                </tr>
+              </thead>
+              <tbody id="spreadBody">
+                <tr><td class="muted" colspan="6">Enter a ticker and click Scythe The Chain to begin.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">Execution</span> Guillotine</div>
+            <div class="card-sub">Risk matrix & abort triggers</div>
+          </div>
+        </div>
+        <div class="card-b">
+          
+          <div class="gauge">
+            <div class="label">
+              <div class="k">Est. Win Rate</div>
+              <div class="v" id="lblPop">—</div>
+            </div>
+            <div class="bar"><div class="fill reaper" id="fillPop"></div></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="kv">
+            <div class="row">
+              <div class="k">Credit Received</div>
+              <div class="v good" id="lblPremium">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Max Loss (Margin)</div>
+              <div class="v bad" id="lblRisk">—</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card-title" style="margin-bottom:10px;"><span class="accent">Trade</span> Blueprint</div>
+          <div class="pre" id="blueprintBox">Select a spread from The Graveyard to generate execution blueprint.</div>
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* =============================================================================
+   GRIM REAPER LOGIC — LIVE TRADIER UPLINK
+   Executes real-time OPRA data pulls. Calculates POP via live Delta proxy.
+============================================================================= */
+
+const $ = (id) => document.getElementById(id);
+let scannedSpreads = [];
+
+const fmtC = (num) => "$" + Number(num).toFixed(2);
+const fmtP = (num) => Number(num).toFixed(1) + "%";
+
+// LIVE TRADIER FETCH ENGINE
+async function fetchLiveSpreads(symbol, targetPop, typeStr, widthStr, dteRange) {
+    const token = $('tradierToken').value.trim();
+    if (!token) throw new Error("TRADIER TOKEN MISSING. PASTE BEARER IN HEADER.");
+
+    const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' };
+    const width = parseFloat(widthStr);
+    const [minDte, maxDte] = dteRange.split('-').map(Number);
+
+    $('scanBadge').textContent = "STATUS: FETCHING EXPIRATIONS...";
+
+    // 1. Fetch Valid Expirations
+    const expRes = await fetch(`https://api.tradier.com/v1/markets/options/expirations?symbol=${symbol}&includeAllRoots=true`, { headers });
+    if (!expRes.ok) throw new Error(`TRADIER HTTP ERROR: ${expRes.status}`);
+    const expData = await expRes.json();
+    
+    let dates = expData?.expirations?.date || [];
+    if (!Array.isArray(dates)) dates = [dates];
+
+    const now = new Date();
+    const validDates = dates.filter(d => {
+        const days = Math.max(0, Math.round((new Date(d) - now) / 86400000));
+        return days >= minDte && days <= maxDte;
+    });
+
+    if (validDates.length === 0) throw new Error("NO EXPIRATIONS FOUND IN SELECTED DTE RANGE.");
+
+    $('scanBadge').textContent = `STATUS: PULLING CHAINS (${validDates.length} EXP)...`;
+
+    // 2. Fetch Chains for Valid Expirations
+    const chainPromises = validDates.map(d =>
+        fetch(`https://api.tradier.com/v1/markets/options/chains?symbol=${symbol}&expiration=${d}&greeks=true`, { headers })
+        .then(r => r.json())
+        .then(j => Array.isArray(j?.options?.option) ? j.options.option : (j?.options?.option ? [j.options.option] : []))
+    );
+
+    const chains = await Promise.all(chainPromises);
+    const allOptions = chains.flat();
+
+    $('scanBadge').textContent = "STATUS: ISOLATING SPREADS...";
+
+    // 3. Process Live Data into Spreads
+    const results = [];
+    const isPut = typeStr.includes('put');
+    const isCredit = typeStr.includes('credit');
+    const optType = isPut ? 'put' : 'call';
+
+    const byExp = {};
+    allOptions.forEach(opt => {
+        if ((opt.option_type || '').toLowerCase() !== optType) return;
+        const exp = opt.expiration_date;
+        if (!byExp[exp]) byExp[exp] = [];
+        byExp[exp].push(opt);
+    });
+
+    for (const exp in byExp) {
+        const chain = byExp[exp].sort((a, b) => a.strike - b.strike);
+        const dte = Math.max(0, Math.round((new Date(exp) - now) / 86400000));
+
+        for (let i = 0; i < chain.length; i++) {
+            const shortLeg = chain[i];
+            
+            // POP Proxy: 100 - (Delta * 100). Tradier puts have negative delta, so we use absolute value.
+            const shortDelta = Math.abs(shortLeg?.greeks?.delta || 0);
+            if (shortDelta === 0) continue; // Skip missing greek data
+            const pop = (1 - shortDelta) * 100;
+
+            // Strict Filter: Only allow trades meeting the POP threshold
+            if (pop < targetPop || pop > 99.9) continue;
+
+            const targetLongStrike = isPut ? shortLeg.strike - width : shortLeg.strike + width;
+            const longLeg = chain.find(o => o.strike === targetLongStrike);
+
+            if (longLeg) {
+                // Conservative Execution: Sell at Bid, Buy at Ask
+                const shortBid = shortLeg.bid || 0;
+                const longAsk = longLeg.ask || 0;
+                
+                // Debit vs Credit logic
+                const premium = isCredit ? (shortBid - longAsk) : (longAsk - shortBid); 
+                
+                // Discard invalid setups (e.g., credit spread costing you money or illiquid zero-bids)
+                if (premium <= 0.01) continue; 
+                
+                const risk = width - premium;
+                if (risk <= 0) continue;
+
+                const roi = (premium / risk) * 100;
+
+                results.push({
+                    dte,
+                    shortStrike: shortLeg.strike,
+                    longStrike: longLeg.strike,
+                    pop: pop,
+                    premium,
+                    risk,
+                    roi,
+                    type: typeStr
+                });
+            }
+        }
+    }
+
+    // Sort by best Return on Risk
+    return results.sort((a, b) => b.roi - a.roi);
+}
+
+function renderBlueprint(spread) {
+    $('lblPop').textContent = fmtP(spread.pop);
+    $('fillPop').style.width = spread.pop + "%";
+    
+    const isCredit = spread.type.includes('credit');
+    
+    $('lblPremium').textContent = fmtC(spread.premium);
+    $('lblRisk').textContent = fmtC(spread.risk);
+
+    const leg1 = isCredit ? `SELL 1 ${spread.shortStrike} ${spread.type.split('_')[0].toUpperCase()}` : `BUY 1 ${spread.shortStrike} ${spread.type.split('_')[0].toUpperCase()}`;
+    const leg2 = isCredit ? `BUY 1 ${spread.longStrike} ${spread.type.split('_')[0].toUpperCase()}` : `SELL 1 ${spread.longStrike} ${spread.type.split('_')[0].toUpperCase()}`;
+
+    const txt = `GRIM REAPER EXECUTION
+--------------------------------
+TYPE: ${spread.type.replace('_', ' ').toUpperCase()}
+DTE: ${spread.dte} Days
+POP (Live Stat. Win Rate): ${fmtP(spread.pop)}
+
+LEGS (Conservative Fill: Mid/Nat):
+1. ${leg1}
+2. ${leg2}
+
+CAPITAL ALLOCATION:
+Max Risk (Margin Req): ${fmtC(spread.risk * 100)}
+Max Profit (${isCredit ? 'Credit' : 'Debit'}): ${fmtC(spread.premium * 100)}
+Return on Risk: ${fmtP(spread.roi)}
+
+ABORT TRIGGERS (MANDATORY):
+- High POP implies risking massive capital to collect pennies. 
+- ONE max loss wipes out ${(spread.risk/spread.premium).toFixed(0)} wins.
+- HARD STOP: Close position immediately if underlying breaches the Short Strike (${spread.shortStrike}). Do NOT hold to max loss.
+- TAKE PROFIT: Auto-close at 50% max profit to accelerate capital velocity and eliminate tail risk.`;
+
+    $('blueprintBox').textContent = txt;
+}
+
+function renderTable() {
+    const tbody = $('spreadBody');
+    tbody.innerHTML = '';
+
+    if (scannedSpreads.length === 0) {
+        tbody.innerHTML = `<tr><td class="muted" colspan="6">No liquid spreads found meeting >= ${$('cfgPop').value}% POP criteria.</td></tr>`;
+        return;
+    }
+
+    scannedSpreads.forEach((s) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${s.dte} Days</td>
+            <td>${s.shortStrike} / ${s.longStrike}</td>
+            <td class="good">${fmtP(s.pop)}</td>
+            <td>${fmtC(s.premium)}</td>
+            <td class="bad">${fmtC(s.risk)}</td>
+            <td>${fmtP(s.roi)}</td>
+        `;
+        
+        tr.onclick = () => {
+            document.querySelectorAll('#spreadBody tr').forEach(r => r.classList.remove('selected'));
+            tr.classList.add('selected');
+            renderBlueprint(s);
+        };
+        
+        tbody.appendChild(tr);
+    });
+}
+
+$('runBtn').addEventListener('click', async () => {
+    const symbol = $('symbol').value.toUpperCase() || 'SPY';
+    const pop = parseFloat($('cfgPop').value);
+    const type = $('cfgType').value;
+    const width = $('cfgWidth').value;
+    const dte = $('cfgDte').value;
+
+    $('scanBadge').textContent = "STATUS: INITIATING UPLINK...";
+    $('scanBadge').style.color = "var(--white)";
+    $('spreadBody').innerHTML = `<tr><td class="muted" colspan="6">Scraping live OPRA chain via Tradier...</td></tr>`;
+    
+    // Clear old blueprint
+    $('blueprintBox').textContent = "Awaiting successful scan...";
+    $('lblPop').textContent = "—";
+    $('lblPremium').textContent = "—";
+    $('lblRisk').textContent = "—";
+    $('fillPop').style.width = "0%";
+
+    try {
+        scannedSpreads = await fetchLiveSpreads(symbol, pop, type, width, dte);
+        renderTable();
+        $('scanBadge').textContent = `STATUS: ${scannedSpreads.length} FOUND`;
+        $('scanBadge').style.color = "var(--green)"; // Use green to indicate success
+    } catch (error) {
+        $('scanBadge').textContent = "STATUS: ABORTED";
+        $('scanBadge').style.color = "var(--reaper)";
+        $('spreadBody').innerHTML = `<tr><td class="bad" colspan="6">EXECUTION HALTED: ${error.message}</td></tr>`;
+    }
+});
+
+// Auto-load token from local storage if available (matching your other apps)
+document.addEventListener('DOMContentLoaded', () => {
+    const savedToken = localStorage.getItem('syn_tradier_token');
+    if (savedToken) $('tradierToken').value = savedToken;
+    
+    $('tradierToken').addEventListener('change', (e) => {
+        localStorage.setItem('syn_tradier_token', e.target.value.trim());
+    });
+});
+</script>
+</body>
+</html>

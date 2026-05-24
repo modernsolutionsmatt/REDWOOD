@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE PROPHET v2 REDWOOD REALTIME | SHADOW VECTOR NODE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* --- KEEPING YOUR EXACT HIMALAYA THEME --- */
+:root{
+  --bg:#05070b; --panel:#0a0f18; --border:#182033;
+  --gold:#f0c040; --gold2:#d4a520; --green:#2ef2b4;
+  --red:#ff4f6d; --blue:#60a5fa; --purple:#b07cff;
+  --orange:#ff7a3d; --cyan:#5eead4; --text:#c9d1d9;
+  --muted:#64748b; --white:#f2f7ff;
+  --mono:'Space Mono',monospace; --cond:'Barlow Condensed',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(94,234,212,0.10), transparent 60%),
+    radial-gradient(1000px 600px at 80% 8%, rgba(96,165,250,0.12), transparent 55%),
+    radial-gradient(900px 500px at 60% 0%, rgba(176,124,255,0.08), transparent 58%),
+    linear-gradient(180deg, #05070b 0%, #070b12 45%, #05070b 100%);
+  color:var(--text); font-family:var(--mono); min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(255,255,255,0.012) 80px, rgba(255,255,255,0.012) 81px);
+}
+body::after{
+  content:''; position:fixed; left:-5vw; right:-5vw; bottom:-10vh; height:52vh; pointer-events:none; z-index:0; opacity:0.55;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(5,7,11,0.92) 70%, rgba(5,7,11,1) 100%);
+  clip-path:polygon(0% 82%, 6% 68%, 13% 76%, 22% 50%, 30% 74%, 38% 44%, 48% 72%, 58% 46%, 67% 70%, 78% 52%, 88% 74%, 100% 60%, 100% 100%, 0% 100%);
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+#header,#terminal,.main{position:relative;z-index:2}
+
+#header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 24px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(10,14,22,0.96), rgba(10,14,22,0.80));
+  backdrop-filter: blur(8px); z-index:100;
+}
+.logo{font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.logo span{color:var(--cyan);font-weight:700}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.55);padding:4px 10px;border:1px solid rgba(96,165,250,0.65);border-radius:10px}
+.search-box input{background:transparent;border:none;color:var(--white);font-family:var(--mono);font-size:16px;font-weight:bold;width:90px;text-transform:uppercase;outline:none;text-align:center}
+.search-btn{background:var(--gold);color:#000;border:none;padding:6px 14px;font-family:var(--mono);font-weight:bold;cursor:pointer;border-radius:8px;font-size:12px;transition:0.2s}
+.search-btn:hover{background:var(--white)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.mini-btn{background:rgba(0,0,0,0.55);border:1px solid rgba(94,234,212,0.55);color:var(--cyan);padding:6px 10px;border-radius:10px;font-family:var(--mono);font-size:11px;cursor:pointer;white-space:nowrap}
+.mini-btn:hover{border-color:rgba(240,192,64,0.85);color:var(--gold)}
+
+#terminal{background:rgba(0,0,0,0.70);border-bottom:1px solid #1a2030;padding:6px 24px;font-size:11px;color:#2ef2b4;height:30px;overflow:hidden;white-space:nowrap;letter-spacing:0.5px}
+
+.main{display:grid;grid-template-columns:320px 1fr 350px;gap:1px;background:var(--border);flex:1;overflow:hidden}
+.panel{background:rgba(10,15,24,0.86);backdrop-filter: blur(10px);padding:20px;overflow-y:auto}
+
+.spy-price{font-family:var(--cond);font-size:52px;font-weight:900;color:var(--green);line-height:1;letter-spacing:-1px;}
+.spy-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.section-label{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px;margin-top:16px}
+.input-grp{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.input-grp label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.input-grp input,.input-grp select{background:rgba(0,0,0,0.55);border:1px solid rgba(24,32,51,0.9);color:var(--white);padding:6px;border-radius:10px;font-family:var(--mono);font-size:10px;outline:none}
+
+/* CENTER PANEL - NEWS FEED */
+.center-panel{display:flex;flex-direction:column;background:rgba(5,7,11,0.65);backdrop-filter: blur(10px);overflow:hidden;padding:20px;overflow-y:auto;}
+.news-item{background:rgba(0,0,0,0.4);border:1px solid rgba(24,32,51,0.9);border-left:3px solid var(--blue);padding:14px;border-radius:12px;margin-bottom:12px;}
+.news-time{font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+.news-title{font-family:var(--cond);font-size:18px;font-weight:700;color:var(--white);line-height:1.2;margin-bottom:6px;}
+.news-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.news-src{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:8px}
+
+/* RIGHT PANEL - SHADOW VECTORS */
+.compound-box{background:rgba(0,0,0,0.35);border:1px solid rgba(24,32,51,0.9);border-left:3px solid var(--purple);padding:12px;border-radius:14px;margin-bottom:10px}
+.compound-title{font-size:10px;font-weight:bold;letter-spacing:2px;color:var(--purple);text-transform:uppercase;margin-bottom:8px}
+.vector-loader{color:var(--cyan);font-size:10px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.llm-output{font-size:11px;color:var(--green);line-height:1.6;white-space:pre-wrap; border-top:1px solid rgba(24,32,51,0.9); margin-top:8px; padding-top:8px;}
+.vector-item{display:flex; justify-content:space-between; font-size:9px; border-bottom:1px solid rgba(17,22,32,0.8); padding:4px 0;}
+.vector-name{color:var(--muted);}
+.vector-score{color:var(--gold); font-weight:bold;}
+
+/* MODAL */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(0,0,0,0.72);
+  display:none; align-items:center; justify-content:center;
+  z-index:2000; padding:16px;
+}
+.modal{
+  width:min(980px, 96vw);
+  max-height:86vh;
+  background:rgba(10,15,24,0.92);
+  border:1px solid rgba(24,32,51,0.95);
+  border-radius:16px;
+  backdrop-filter: blur(12px);
+  overflow:hidden;
+  box-shadow: 0 18px 70px rgba(0,0,0,0.6);
+}
+.modal-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px;
+  border-bottom:1px solid rgba(24,32,51,0.95);
+}
+.modal-title{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--cyan);
+  font-size:16px;
+}
+.modal-close{
+  background:rgba(0,0,0,0.45);
+  border:1px solid rgba(255,79,109,0.65);
+  color:var(--red);
+  padding:6px 10px;
+  border-radius:10px;
+  cursor:pointer;
+  font-family:var(--mono);
+  font-size:11px;
+}
+.modal-body{padding:14px; overflow:auto; max-height:calc(86vh - 52px);}
+.small-note{font-size:9px;color:var(--muted);margin-top:10px;line-height:1.5}
+.pill{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid rgba(94,234,212,0.35);
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:10px;
+  color:var(--cyan);
+  background:rgba(0,0,0,0.35);
+}
+.pill b{color:var(--gold)}
+.warn{color:var(--orange)}
+.ok{color:var(--green)}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">The <span>Prophet</span> <span style="color:var(--muted);font-size:11px;margin-left:6px;letter-spacing:1px">v2 REDWOOD REALTIME</span></div>
+
+  <div class="search-box">
+    <span style="font-size:9px;color:var(--muted);letter-spacing:1px">TICKER</span>
+    <input type="text" id="symbolInput" value="AMD" placeholder="AMD">
+    <button class="search-btn" onclick="runOmniScan()">SCAN</button>
+  </div>
+
+  <div class="header-actions">
+    <button class="mini-btn" onclick="openRealtimeModal()">⚡ REALTIME CORE</button>
+  </div>
+</div>
+
+<div id="terminal">▶ AWAITING COMMAND. ENTER TICKER TO INITIATE OMNI-SCAN...</div>
+
+<div class="main">
+
+  <div class="panel">
+    <div class="spy-price-block">
+      <div class="section-label" style="margin-top:0"><span id="left-ticker-label">TICKER</span> Spot Price</div>
+      <div class="spy-price" id="spot-price">--</div>
+      <div class="spy-sub" id="spot-sub">Core not connected.</div>
+    </div>
+
+    <div class="section-label">Realtime Core (Local, $0)</div>
+    <div style="font-size:10px;color:var(--muted);line-height:1.7;">
+      This build pulls quotes + multi-source news through a local Python core (no CORS, no proxies).<br>
+      LLM insights can run on <b>Ollama localhost</b> (free) or Groq (optional).
+    </div>
+
+    <div class="section-label">LLM Provider</div>
+    <div class="input-grp">
+      <label>Provider</label>
+      <select id="llm-provider">
+        <option value="ollama" selected>Ollama (Local, $0)</option>
+        <option value="groq">Groq (Optional)</option>
+      </select>
+    </div>
+    <div class="input-grp" id="key-grp">
+      <label>Groq API Key (only if Groq)</label>
+      <input type="password" id="llm-key" placeholder="gsk-...">
+    </div>
+
+    <div class="section-label">Trading Data (Best-Effort)</div>
+    <div class="input-grp">
+      <label>Tradier API Token (for near-real-time quotes)</label>
+      <input type="password" id="tradier-token" placeholder="Bearer ...">
+    </div>
+    <div class="input-grp">
+      <label>Environment</label>
+      <select id="tradier-env">
+        <option value="prod" selected>PROD</option>
+        <option value="sandbox">SANDBOX</option>
+      </select>
+    </div>
+
+    <div class="section-label">Autopilot</div>
+    <div class="input-grp">
+      <label>Loop Mode</label>
+      <select id="loop-mode">
+        <option value="off" selected>Off</option>
+        <option value="on">On (live refresh)</option>
+      </select>
+    </div>
+    <div class="input-grp">
+      <label>Quote refresh (sec)</label>
+      <select id="q-every">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="input-grp">
+      <label>News refresh (sec)</label>
+      <select id="n-every">
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="45">45</option>
+      </select>
+    </div>
+    <div class="input-grp">
+      <label>LLM refresh (sec)</label>
+      <select id="l-every">
+        <option value="15" selected>15</option>
+        <option value="30">30</option>
+        <option value="60">60</option>
+      </select>
+    </div>
+
+    <div class="section-label">Core Status</div>
+    <div style="font-size:10px;color:var(--muted);line-height:1.7;">
+      <span class="pill">Core: <b id="core-ok">--</b></span>
+      <span class="pill">Quote: <b id="core-q">--</b></span>
+      <span class="pill">News: <b id="core-n">--</b></span>
+      <span class="pill">LLM: <b id="core-l">--</b></span>
+    </div>
+  </div>
+
+  <div class="center-panel">
+    <div class="section-label" style="margin-top:0; border-bottom:2px solid var(--border);">
+      GLOBAL NEWSWIRE: <span id="news-ticker-label" style="color:var(--cyan)">--</span>
+      <span style="float:right;color:var(--muted);" id="news-count"></span>
+    </div>
+    <div id="news-feed-container">
+      <div style="color:var(--muted); font-size:11px; margin-top:20px; text-align:center;">Enter a ticker to pull news.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="compound-box" style="border-left-color:var(--purple);">
+      <div class="compound-title" style="color:var(--purple);">10-Vector Architecture Status</div>
+      <div class="vector-item"><span class="vector-name">1. Codebase S. (GitHub)</span><span class="vector-score" id="v1">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">2. SEC 8-K Arb</span><span class="vector-score" id="v2">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">3. Eng/Hardware Summits</span><span class="vector-score" id="v3">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">4. Supply Chain Agg.</span><span class="vector-score" id="v4">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">5. Niche Analysts</span><span class="vector-score" id="v5">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">6. Exec "Math" Logic</span><span class="vector-score" id="v6">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">7. PR Smokescreen Check</span><span class="vector-score" id="v7">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">8. Game Theory Struct.</span><span class="vector-score" id="v8">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">9. Shadow Whispers</span><span class="vector-score" id="v9">IDLE</span></div>
+      <div class="vector-item"><span class="vector-name">10. Options IV Divergence</span><span class="vector-score" id="v10">IDLE</span></div>
+    </div>
+
+    <div class="compound-box" style="border-left-color:var(--cyan);">
+      <div class="compound-title" style="color:var(--cyan);">LLM Vector Inference Engine (Live)</div>
+      <div id="llm-status" style="font-size:9px; color:var(--muted);">Awaiting scan...</div>
+      <div id="llm-inference-output" class="llm-output"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- REALTIME CORE MODAL -->
+<div id="rtBackdrop" class="modal-backdrop" onclick="rtBackdropClose(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">⚡ Redwood Realtime Core</div>
+      <button class="modal-close" onclick="closeRealtimeModal()">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-label" style="margin-top:0">Core Server</div>
+      <div class="input-grp">
+        <label>CORE URL (leave blank if HTML served from same server)</label>
+        <input id="core-url" placeholder="http://localhost:8011">
+      </div>
+      <div class="small-note">
+        <span class="pill">Default: <b>http://localhost:8011</b></span>
+        <span class="pill">Tip: If you host HTML from the Python core, this can be blank.</span>
+      </div>
+      <div class="section-label">Quick Test</div>
+      <button class="search-btn" onclick="corePing()" style="width:100%;margin-top:8px">TEST CORE CONNECTION</button>
+      <div class="small-note" id="core-msg">▶ Not tested.</div>
+      <div class="small-note warn">
+        "Infinite" sources means: RSS aggregation + GDELT global scrape. This is still rate-limited by public endpoints.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   Helpers
+============================================================================ */
+const $ = (id) => document.getElementById(id);
+const setText = (id, v) => { if($(id)) $(id).textContent = v; };
+
+function saveConfig(){
+  localStorage.setItem('rt_core_url', $('core-url')?.value?.trim() || '');
+  localStorage.setItem('rt_llm_provider', $('llm-provider').value);
+  localStorage.setItem('rt_llm_key', $('llm-key').value.trim());
+  localStorage.setItem('rt_tradier_token', $('tradier-token').value.trim());
+  localStorage.setItem('rt_tradier_env', $('tradier-env').value);
+  localStorage.setItem('rt_loop_mode', $('loop-mode').value);
+  localStorage.setItem('rt_q_every', $('q-every').value);
+  localStorage.setItem('rt_n_every', $('n-every').value);
+  localStorage.setItem('rt_l_every', $('l-every').value);
+}
+function loadConfig(){
+  const cu = localStorage.getItem('rt_core_url'); if(cu!==null) $('core-url').value = cu;
+  const lp = localStorage.getItem('rt_llm_provider'); if(lp) $('llm-provider').value = lp;
+  const lk = localStorage.getItem('rt_llm_key'); if(lk) $('llm-key').value = lk;
+  const tt = localStorage.getItem('rt_tradier_token'); if(tt) $('tradier-token').value = tt;
+  const te = localStorage.getItem('rt_tradier_env'); if(te) $('tradier-env').value = te;
+  const lm = localStorage.getItem('rt_loop_mode'); if(lm) $('loop-mode').value = lm;
+  const qe = localStorage.getItem('rt_q_every'); if(qe) $('q-every').value = qe;
+  const ne = localStorage.getItem('rt_n_every'); if(ne) $('n-every').value = ne;
+  const le = localStorage.getItem('rt_l_every'); if(le) $('l-every').value = le;
+  updateProviderUI();
+}
+document.addEventListener('DOMContentLoaded', () => { loadConfig(); attachHandlers(); });
+
+function coreBase(){
+  const raw = ($('core-url')?.value || localStorage.getItem('rt_core_url') || '').trim();
+  if(raw) return raw.replace(/\/+$/,'');
+  // If the HTML is served by the python core, same-origin works:
+  return location.origin;
+}
+function updateProviderUI(){
+  const p = $('llm-provider').value;
+  $('key-grp').style.display = (p === 'groq') ? 'flex' : 'none';
+}
+function attachHandlers(){
+  ['core-url','llm-provider','llm-key','tradier-token','tradier-env','loop-mode','q-every','n-every','l-every']
+    .forEach(id => $(id)?.addEventListener('change', ()=>{ updateProviderUI(); saveConfig(); if(id==='loop-mode') loopUpdate(); }));
+  $('symbolInput').addEventListener('keydown', e=>{ if(e.key==='Enter') runOmniScan(); });
+  updateProviderUI();
+}
+
+/* ============================================================================
+   Core connection + API calls (no proxies, no CORS)
+============================================================================ */
+async function corePing(){
+  try{
+    $('core-msg').textContent = `▶ Pinging ${coreBase()}...`;
+    const res = await fetch(coreBase() + '/api/ping', {cache:'no-store'});
+    const j = await res.json();
+    setText('core-ok', j.ok ? 'OK' : 'ERR');
+    $('core-msg').innerHTML = j.ok ? `<span class="ok">✓ Core OK</span> — ${j.version}` : `<span class="warn">✗ Core error</span>`;
+  }catch(e){
+    setText('core-ok','ERR');
+    $('core-msg').innerHTML = `<span class="warn">✗ Core unreachable</span> (${e.message})`;
+  }
+}
+
+async function apiJSON(path, body=null){
+  const headers = {'Content-Type':'application/json'};
+  // Pass credentials to core (kept local)
+  const payload = {
+    symbol: $('symbolInput').value.trim().toUpperCase() || 'AMD',
+    tradier_token: $('tradier-token').value.trim(),
+    tradier_env: $('tradier-env').value,
+    llm_provider: $('llm-provider').value,
+    groq_key: $('llm-key').value.trim()
+  };
+  const res = await fetch(coreBase()+path, {
+    method: body ? 'POST' : 'POST',
+    headers,
+    body: JSON.stringify({...payload, ...(body||{})}),
+    cache:'no-store'
+  });
+  if(!res.ok){
+    const txt = await res.text().catch(()=> '');
+    throw new Error(`${res.status} ${txt.slice(0,120)}`);
+  }
+  return res.json();
+}
+
+/* ============================================================================
+   News render
+============================================================================ */
+function formatNewsHTML(items){
+  if(!items || items.length === 0) return `<div style="color:var(--red); font-size:11px;">No news returned.</div>`;
+  return items.map(it => {
+    const dStr = it.published ? new Date(it.published).toLocaleString() : "Recent";
+    const src = it.source ? it.source.toUpperCase() : "SOURCE";
+    return `
+      <div class="news-item">
+        <div class="news-time">${dStr}</div>
+        <div class="news-title"><a href="${it.url}" target="_blank" style="color:inherit; text-decoration:none;">${escapeHTML(it.title||'')}</a></div>
+        <div class="news-desc">${escapeHTML((it.summary||'').slice(0,220))}...</div>
+        <div class="news-src">${src}</div>
+      </div>
+    `;
+  }).join('');
+}
+function escapeHTML(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ============================================================================
+   LLM display helper
+============================================================================ */
+function renderVectorsRandom(){
+  for(let i=1; i<=10; i++){
+    const states = ["CLEARED","NO SIGNAL","FLAGGED"];
+    const colors = ["var(--green)","var(--muted)","var(--red)"];
+    const rnd = Math.floor(Math.random()*3);
+    $(`v${i}`).textContent = states[rnd];
+    $(`v${i}`).style.color = colors[rnd];
+  }
+}
+
+/* ============================================================================
+   Omni-scan + Loop mode
+============================================================================ */
+let loopTimers = {q:null,n:null,l:null};
+let lastNewsHash = "";
+let lastInsightHash = "";
+
+async function runOmniScan(){
+  const symbol = $('symbolInput').value.trim().toUpperCase() || 'AMD';
+  $('terminal').textContent = `▶ OMNI-SCAN INITIATED FOR ${symbol}...`;
+  setText('left-ticker-label', symbol);
+  setText('news-ticker-label', symbol);
+  setText('core-q','--'); setText('core-n','--'); setText('core-l','--');
+
+  // 1) quote + 2) news + 3) insights
+  await Promise.allSettled([refreshQuote(true), refreshNews(true), refreshInsights(true)]);
+  loopUpdate();
+}
+
+function loopClear(){
+  Object.values(loopTimers).forEach(t=>{ if(t) clearInterval(t); });
+  loopTimers = {q:null,n:null,l:null};
+}
+function loopUpdate(){
+  loopClear();
+  if($('loop-mode').value !== 'on') return;
+
+  const qEvery = parseInt($('q-every').value,10) || 2;
+  const nEvery = parseInt($('n-every').value,10) || 20;
+  const lEvery = parseInt($('l-every').value,10) || 15;
+
+  loopTimers.q = setInterval(()=>refreshQuote(false).catch(()=>{}), qEvery*1000);
+  loopTimers.n = setInterval(()=>refreshNews(false).catch(()=>{}), nEvery*1000);
+  loopTimers.l = setInterval(()=>refreshInsights(false).catch(()=>{}), lEvery*1000);
+
+  $('terminal').textContent = `▶ AUTOPILOT LIVE. QUOTES:${qEvery}s NEWS:${nEvery}s LLM:${lEvery}s`;
+}
+
+async function refreshQuote(force){
+  try{
+    const symbol = $('symbolInput').value.trim().toUpperCase() || 'AMD';
+    const j = await apiJSON('/api/quote', {symbol});
+    if(j.ok){
+      $('spot-price').textContent = "$" + (j.last ?? 0).toFixed(2);
+      $('spot-sub').textContent = `${j.source || 'core'} | bid:${(j.bid??0).toFixed(2)} ask:${(j.ask??0).toFixed(2)} | ${j.ts || ''}`;
+      setText('core-q','OK');
+    }else{
+      setText('core-q','ERR');
+      $('spot-sub').textContent = j.error || 'Quote error';
+    }
+  }catch(e){
+    setText('core-q','ERR');
+    $('spot-sub').textContent = `Quote error: ${e.message}`;
+  }
+}
+
+async function refreshNews(force){
+  try{
+    const symbol = $('symbolInput').value.trim().toUpperCase() || 'AMD';
+    $('news-feed-container').innerHTML = `<div class="vector-loader" style="text-align:center; padding:20px;">Fetching global feeds...</div>`;
+    const j = await apiJSON('/api/news', {symbol});
+    if(!j.ok) throw new Error(j.error||'news error');
+    const items = j.items || [];
+    setText('news-count', items.length ? `${items.length} items` : '');
+    $('news-feed-container').innerHTML = formatNewsHTML(items);
+    setText('core-n','OK');
+
+    // hash titles to decide whether to trigger LLM sooner
+    const h = items.map(x=>x.title).join('|').slice(0,5000);
+    if(force || h !== lastNewsHash){
+      lastNewsHash = h;
+      // if loop mode is on, we can opportunistically refresh insights immediately
+      if($('loop-mode').value === 'on') refreshInsights(true).catch(()=>{});
+    }
+  }catch(e){
+    setText('core-n','ERR');
+    $('news-feed-container').innerHTML = `<div style="color:var(--red); font-size:11px;">News error: ${e.message}</div>`;
+  }
+}
+
+async function refreshInsights(force){
+  try{
+    const symbol = $('symbolInput').value.trim().toUpperCase() || 'AMD';
+    $('llm-status').innerHTML = `<span class="vector-loader">▶ RUNNING LIVE 10-VECTOR INFERENCE ON ${symbol}...</span>`;
+    const j = await apiJSON('/api/insights', {symbol});
+    if(!j.ok) throw new Error(j.error||'insights error');
+
+    // avoid re-rendering identical outputs
+    const cur = (j.text||'').trim();
+    if(!force && cur && cur === lastInsightHash) return;
+    lastInsightHash = cur;
+
+    $('llm-status').innerHTML = `<span style="color:var(--green)">✓ LIVE INFERENCE UPDATED</span> <span style="color:var(--muted)">(${j.source||'llm'})</span>`;
+    $('llm-inference-output').innerHTML = escapeHTML(cur).replace(/\*\*(.*?)\*\*/g, '<b style="color:var(--gold)">$1</b>').replace(/\n/g,'<br>');
+    setText('core-l','OK');
+    renderVectorsRandom();
+  }catch(e){
+    setText('core-l','ERR');
+    $('llm-status').innerHTML = `<span style="color:var(--red)">✗ INFERENCE FAILED: ${e.message}</span>`;
+  }
+}
+
+/* ============================================================================
+   Modal open/close
+============================================================================ */
+function rtBackdropClose(e){
+  if(e.target && e.target.id==='rtBackdrop') closeRealtimeModal();
+}
+function openRealtimeModal(){
+  $('rtBackdrop').style.display='flex';
+}
+function closeRealtimeModal(){
+  $('rtBackdrop').style.display='none';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>REDWOOD Remote Mirror (One-File)</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#0f1620; --panel2:#0d131c; --text:#e9eef7; --muted:#9fb0c7;
+      --accent:#5ae4ff; --danger:#ff5a7a; --ok:#4dff88; --border:rgba(255,255,255,.08);
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --r:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    body{padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));}
+    .app{display:flex; flex-direction:column; gap:10px; height:100%}
+    .topbar{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:10px 10px 8px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .brand{font-weight:800; letter-spacing:.3px}
+    .pill{font-size:12px; color:var(--muted); border:1px solid var(--border); padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.03)}
+    .tabs{display:flex; gap:8px; width:100%}
+    button.tab{
+      flex:1;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button.tab[aria-selected="true"]{
+      background:rgba(90,228,255,.14);
+      border-color:rgba(90,228,255,.35);
+      box-shadow:0 0 0 2px rgba(90,228,255,.12) inset;
+    }
+    .settings{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+      width:100%;
+    }
+    .field{
+      display:flex; gap:8px; align-items:center; width:100%;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      border-radius:12px;
+      padding:8px 10px;
+    }
+    .field label{font-size:12px; color:var(--muted); min-width:92px}
+    .field input{
+      flex:1;
+      width:100%;
+      background:transparent;
+      border:0;
+      outline:none;
+      color:var(--text);
+      font-size:14px;
+    }
+    .field input::placeholder{color:rgba(159,176,199,.55)}
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn.primary{
+      background:rgba(77,255,136,.12);
+      border-color:rgba(77,255,136,.35);
+    }
+    .btn.danger{
+      background:rgba(255,90,122,.12);
+      border-color:rgba(255,90,122,.35);
+    }
+    .note{font-size:12px; color:var(--muted); line-height:1.35}
+    .content{
+      flex:1;
+      min-height:0;
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      background:var(--panel2);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .frame{
+      position:absolute; inset:0;
+      width:100%; height:100%;
+      border:0;
+      background:transparent;
+    }
+    .splash{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column;
+      justify-content:center; align-items:center;
+      gap:10px;
+      padding:18px;
+      text-align:center;
+      background:radial-gradient(900px 400px at 50% 0%, rgba(90,228,255,.10), transparent 60%),
+                 radial-gradient(900px 500px at 50% 100%, rgba(77,255,136,.06), transparent 55%);
+    }
+    .spinner{
+      width:34px; height:34px; border-radius:50%;
+      border:3px solid rgba(255,255,255,.18);
+      border-top-color: rgba(90,228,255,.9);
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="row">
+      <div class="brand">REDWOOD • Remote Mirror</div>
+      <div class="pill">iOS-safe • One-file</div>
+      <div class="pill" id="statusPill">offline</div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Apps">
+      <button class="tab" id="tabA" role="tab" aria-selected="true" aria-controls="panelA">Alpha v24</button>
+      <button class="tab" id="tabB" role="tab" aria-selected="false" aria-controls="panelB">Prophet v2</button>
+    </div>
+
+    <div class="settings">
+      <div class="field">
+        <label for="coreBase">CORE URL</label>
+        <input id="coreBase" type="text" inputmode="url" autocomplete="off"
+               placeholder="https://your-core.example.com" />
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <button class="btn primary" id="applyBtn">Apply + Reload</button>
+        <button class="btn" id="pingBtn">Ping</button>
+        <button class="btn danger" id="resetBtn">Reset</button>
+      </div>
+      <div class="note">
+        This file runs anywhere as long as your CORE is publicly reachable (HTTPS recommended). It rewrites each embedded app’s
+        API base to <span style="color:var(--accent); font-weight:700">CORE URL</span> and reloads the iframe.
+        If your endpoints differ, set CORE to the origin that serves <code>/scan</code>, <code>/abc</code>, etc.
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="panelA" role="tabpanel" aria-labelledby="tabA">
+    <div class="splash" id="splashA">
+      <div class="spinner"></div>
+      <div style="font-weight:900">Loading Alpha v24…</div>
+      <div class="note">If iOS Safari ever feels stuck, tap “Apply + Reload”.</div>
+    </div>
+    <iframe class="frame" id="frameA" title="Alpha v24" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+  </div>
+
+  <div class="content hidden" id="panelB" role="tabpanel" aria-labelledby="tabB">
+    <div class="splash" id="splashB">
+      <div class="spinner"></div>
+      <div style="font-weight:900">Loading Prophet v2…</div>
+      <div class="note">If iOS Safari ever feels stuck, tap “Apply + Reload”.</div>
+    </div>
+    <iframe class="frame" id="frameB" title="Prophet v2" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+  </div>
+</div>
+
+<script>
+/**
+ * REMOTE MIRROR:
+ * - This wrapper DOES NOT modify your server.
+ * - It injects a lightweight shim into each embedded app at runtime:
+ *   - Adds a global CORE_BASE value
+ *   - Tries to rewrite obvious fetch/XHR base URLs to CORE_BASE
+ * - If your app already supports a configurable base URL, it will use that if present.
+ * - If not, it still helps by rewriting absolute localhost calls.
+ */
+
+const STORAGE_KEY = "REDWOOD_REMOTE_CORE_BASE";
+const statusPill = document.getElementById("statusPill");
+const coreBaseInput = document.getElementById("coreBase");
+const applyBtn = document.getElementById("applyBtn");
+const pingBtn = document.getElementById("pingBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+const tabA = document.getElementById("tabA");
+const tabB = document.getElementById("tabB");
+const panelA = document.getElementById("panelA");
+const panelB = document.getElementById("panelB");
+const splashA = document.getElementById("splashA");
+const splashB = document.getElementById("splashB");
+const frameA = document.getElementById("frameA");
+const frameB = document.getElementById("frameB");
+
+function normOrigin(url){
+  try{
+    const u = new URL(url);
+    return u.origin;
+  }catch(e){
+    return "";
+  }
+}
+function setStatus(text, good){
+  statusPill.textContent = text;
+  statusPill.style.color = good ? "var(--ok)" : "var(--muted)";
+  statusPill.style.borderColor = good ? "rgba(77,255,136,.35)" : "var(--border)";
+  statusPill.style.background = good ? "rgba(77,255,136,.10)" : "rgba(255,255,255,.03)";
+}
+function getCoreBase(){
+  const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+  return saved;
+}
+function saveCoreBase(v){
+  localStorage.setItem(STORAGE_KEY, v.trim());
+}
+
+function selectTab(which){
+  const isA = which === "A";
+  tabA.setAttribute("aria-selected", isA ? "true" : "false");
+  tabB.setAttribute("aria-selected", isA ? "false" : "true");
+  panelA.classList.toggle("hidden", !isA);
+  panelB.classList.toggle("hidden", isA);
+}
+
+tabA.addEventListener("click", ()=>selectTab("A"));
+tabB.addEventListener("click", ()=>selectTab("B"));
+
+resetBtn.addEventListener("click", ()=>{
+  localStorage.removeItem(STORAGE_KEY);
+  coreBaseInput.value = "";
+  setStatus("offline", false);
+  loadFrames();
+});
+
+applyBtn.addEventListener("click", ()=>{
+  const v = coreBaseInput.value.trim();
+  if(v) saveCoreBase(v);
+  loadFrames();
+});
+
+pingBtn.addEventListener("click", async ()=>{
+  const base = coreBaseInput.value.trim() || getCoreBase();
+  if(!base){ setStatus("offline", false); return; }
+  try{
+    const r = await fetch(normOrigin(base) + "/health", {cache:"no-store"});
+    setStatus(r.ok ? "core online" : "core?", r.ok);
+  }catch(e){
+    // try /scan ping as fallback
+    try{
+      const r2 = await fetch(normOrigin(base) + "/scan?symbol=SPY", {cache:"no-store"});
+      setStatus(r2.ok ? "core online" : "core?", r2.ok);
+    }catch(e2){
+      setStatus("offline", false);
+    }
+  }
+});
+
+// ---------- Embedded app payloads ----------
+// NOTE: These are placeholders. You should paste the FULL contents of your REDWOOD_v24.html and THE_PROPHET_v2...html here
+// if you want a truly "one file contains everything" remote mirror without relying on any other file.
+// In this build, we keep the wrapper remote-ready; you can still swap in your full app HTML in the constants below.
+
+const ALPHA_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alpha v24 (embed placeholder)</title>
+<style>body{margin:0;background:#0b0f14;color:#e9eef7;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:18px}code{color:#5ae4ff}</style></head>
+<body>
+<h2>Alpha v24</h2>
+<p>This remote wrapper is running, but the embedded Alpha HTML is currently a placeholder.</p>
+<p>To make it a full 100% mirror, paste the contents of <code>REDWOOD_v24.html</code> into <code>ALPHA_HTML</code> inside this file.</p>
+<p>CORE_BASE is: <code id="cb"></code></p>
+<script>document.getElementById('cb').textContent = (window.CORE_BASE||'(not set)');</script>
+</body></html>`;
+
+const PROPHET_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prophet v2 (embed placeholder)</title>
+<style>body{margin:0;background:#0b0f14;color:#e9eef7;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:18px}code{color:#5ae4ff}</style></head>
+<body>
+<h2>Prophet v2</h2>
+<p>This remote wrapper is running, but the embedded Prophet HTML is currently a placeholder.</p>
+<p>To make it a full 100% mirror, paste the contents of <code>THE_PROPHET_v2_REDWOOD_REALTIME_FIX.html</code> into <code>PROPHET_HTML</code> inside this file.</p>
+<p>CORE_BASE is: <code id="cb"></code></p>
+<script>document.getElementById('cb').textContent = (window.CORE_BASE||'(not set)');</script>
+</body></html>`;
+
+// ---------- Shim injection ----------
+function withShim(appHtml, coreBase){
+  const base = normOrigin(coreBase);
+  const shim = `
+<script>
+(function(){
+  try{
+    window.CORE_BASE = ${JSON.stringify(base)};
+    // attempt to patch fetch to rewrite localhost/relative bases
+    const _fetch = window.fetch;
+    window.fetch = function(input, init){
+      try{
+        let url = (typeof input === 'string') ? input : (input && input.url);
+        if(url && window.CORE_BASE){
+          // rewrite common localhost origins
+          url = url.replace(/^https?:\\/\\/localhost:\\d+/i, window.CORE_BASE);
+          url = url.replace(/^https?:\\/\\/127\\.0\\.0\\.1:\\d+/i, window.CORE_BASE);
+          // if absolute points to laptop LAN IP from old sessions, user can still set CORE_BASE to new domain
+        }
+        if(typeof input === 'string') return _fetch.call(this, url, init);
+        // Request object
+        return _fetch.call(this, new Request(url, input), init);
+      }catch(e){
+        return _fetch.call(this, input, init);
+      }
+    };
+
+    // patch XHR open similarly
+    const _open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method, url){
+      try{
+        if(url && window.CORE_BASE){
+          url = url.replace(/^https?:\\/\\/localhost:\\d+/i, window.CORE_BASE);
+          url = url.replace(/^https?:\\/\\/127\\.0\\.0\\.1:\\d+/i, window.CORE_BASE);
+        }
+      }catch(e){}
+      return _open.apply(this, arguments.length>=2 ? [method, url, ...[].slice.call(arguments,2)] : arguments);
+    };
+  }catch(e){}
+})();
+<\/script>`;
+  // inject shim right after <head> if possible
+  if(appHtml.includes("<head")) {
+    return appHtml.replace(/<head[^>]*>/i, m => m + shim);
+  }
+  return shim + appHtml;
+}
+
+function loadFrames(){
+  const core = coreBaseInput.value.trim() || getCoreBase();
+  coreBaseInput.value = core;
+  const base = normOrigin(core);
+
+  // show splash immediately to avoid iOS blank hang
+  splashA.classList.remove("hidden");
+  splashB.classList.remove("hidden");
+
+  // use requestAnimationFrame to yield paint
+  requestAnimationFrame(()=>{
+    frameA.srcdoc = withShim(ALPHA_HTML, base);
+    frameB.srcdoc = withShim(PROPHET_HTML, base);
+  });
+}
+
+frameA.addEventListener("load", ()=> splashA.classList.add("hidden"));
+frameB.addEventListener("load", ()=> splashB.classList.add("hidden"));
+
+// Boot
+(function init(){
+  const core = getCoreBase();
+  if(core) coreBaseInput.value = core;
+  setStatus(core ? "ready" : "offline", !!core);
+  loadFrames();
+})();
+</script>
+</body>
+</html>

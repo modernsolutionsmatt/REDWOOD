@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SYNDICATE ALPHA | ICEBERG (BETA) — Capacity Command</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  /* FAMILY THEME — HIMALAYA (kept consistent) */
+  --bg:#05070b;
+  --panel:#0a0f18;
+  --border:#182033;
+
+  --gold:#f0c040;
+  --gold2:#d4a520;
+
+  --green:#2ef2b4;
+  --red:#ff4f6d;
+  --blue:#60a5fa;
+  --purple:#b07cff;
+  --orange:#ff7a3d;
+
+  --cyan:#5eead4;
+  --text:#c9d1d9;
+  --muted:#64748b;
+  --white:#f2f7ff;
+
+  --mono:'Space Mono',monospace;
+  --cond:'Barlow Condensed',sans-serif;
+
+  /* ICEBERG accents (distinct product identity, same family) */
+  --ice:#7dd3fc;      /* glacial */
+  --ice2:#a5b4fc;     /* deep */
+  --frost:#e0f2fe;    /* bright */
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(94,234,212,0.10), transparent 60%),
+    radial-gradient(1000px 600px at 80% 8%, rgba(96,165,250,0.12), transparent 55%),
+    radial-gradient(900px 500px at 60% 0%, rgba(176,124,255,0.08), transparent 58%),
+    linear-gradient(180deg, #05070b 0%, #070b12 45%, #05070b 100%);
+  color:var(--text);
+  font-family:var(--mono);
+  min-height:100vh;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(255,255,255,0.012) 80px, rgba(255,255,255,0.012) 81px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+body::after{
+  content:'';
+  position:fixed;
+  left:-5vw; right:-5vw; bottom:-10vh;
+  height:52vh;
+  pointer-events:none;
+  z-index:0;
+  opacity:0.55;
+  background:
+    radial-gradient(900px 420px at 28% 48%, rgba(255,255,255,0.05), transparent 60%),
+    radial-gradient(800px 360px at 65% 44%, rgba(94,234,212,0.05), transparent 62%),
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(5,7,11,0.92) 70%, rgba(5,7,11,1) 100%),
+    linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 55%),
+    linear-gradient(225deg, rgba(96,165,250,0.06) 0%, transparent 60%);
+  clip-path:polygon(
+    0% 82%,
+    6% 68%,
+    13% 76%,
+    22% 50%,
+    30% 74%,
+    38% 44%,
+    48% 72%,
+    58% 46%,
+    67% 70%,
+    78% 52%,
+    88% 74%,
+    100% 60%,
+    100% 100%,
+    0% 100%
+  );
+  filter:contrast(1.05) saturate(1.05);
+}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+#header,#terminal,.main{position:relative;z-index:2}
+
+/* HEADER */
+#header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 24px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(10,14,22,0.96), rgba(10,14,22,0.80));
+  backdrop-filter: blur(8px);
+  z-index:100;
+}
+
+.logo{
+  font-family:var(--cond);
+  font-weight:900;
+  font-size:20px;
+  letter-spacing:3px;
+  color:var(--ice);
+  text-transform:uppercase;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+.logo .family{
+  color:var(--gold);
+  font-weight:900;
+  letter-spacing:2px;
+  font-size:12px;
+  opacity:0.9;
+}
+.logo .beta{
+  color:rgba(125,211,252,0.85);
+  font-weight:800;
+  letter-spacing:2px;
+  font-size:11px;
+  border:1px solid rgba(125,211,252,0.35);
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.pill{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(0,0,0,0.55);
+  border:1px solid rgba(24,32,51,0.9);
+  border-radius:999px;
+  padding:6px 10px;
+}
+
+.pill label{
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-family:var(--cond);
+}
+
+.pill input, .pill select{
+  height:22px;
+  background:transparent;
+  border:1px solid rgba(24,32,51,0.9);
+  color:var(--white);
+  border-radius:999px;
+  padding:0 10px;
+  outline:none;
+  font-family:var(--mono);
+  font-size:11px;
+}
+
+.pill input::placeholder{color:rgba(100,116,139,0.8)}
+.pill select{color:var(--white)}
+.pill select option{background:#070b12;color:var(--white)}
+
+.btn{
+  background:linear-gradient(180deg, rgba(125,211,252,0.95), rgba(96,165,250,0.9));
+  color:#031018;
+  border:none;
+  padding:8px 14px;
+  font-family:var(--mono);
+  font-weight:800;
+  cursor:pointer;
+  border-radius:12px;
+  font-size:12px;
+  transition:0.15s ease;
+  box-shadow:0 0 0 1px rgba(125,211,252,0.25) inset;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+
+.btn.secondary{
+  background:rgba(0,0,0,0.45);
+  color:var(--white);
+  border:1px solid rgba(24,32,51,0.9);
+  box-shadow:none;
+}
+.btn.secondary:hover{border-color:rgba(125,211,252,0.40)}
+
+.status{
+  display:flex;align-items:center;gap:10px;
+  font-size:11px;color:var(--muted);
+}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,0.6);box-shadow:0 0 0 3px rgba(100,116,139,0.15)}
+.dot.ok{background:rgba(46,242,180,0.95);box-shadow:0 0 0 3px rgba(46,242,180,0.14)}
+.dot.bad{background:rgba(255,79,109,0.95);box-shadow:0 0 0 3px rgba(255,79,109,0.14)}
+.dot.warn{background:rgba(255,122,61,0.95);box-shadow:0 0 0 3px rgba(255,122,61,0.14)}
+
+/* TERMINAL STRIP */
+#terminal{
+  border-bottom:1px solid var(--border);
+  padding:10px 24px;
+  background:linear-gradient(180deg, rgba(10,14,22,0.88), rgba(10,14,22,0.55));
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.term-tag{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:11px;
+  color:var(--ice);
+  border:1px solid rgba(125,211,252,0.30);
+  padding:3px 10px;
+  border-radius:999px;
+  background:rgba(125,211,252,0.06);
+}
+.term-text{
+  font-size:12px;
+  color:rgba(201,209,217,0.9);
+  line-height:1.35;
+  flex:1;
+  min-width:260px;
+}
+.term-hint{
+  font-size:11px;
+  color:var(--muted);
+  max-width:520px;
+}
+
+/* MAIN GRID */
+.main{
+  padding:18px 24px 26px;
+  flex:1;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns: 1.05fr 1.65fr 1.15fr;
+  gap:16px;
+  align-items:start;
+}
+
+@media (max-width:1150px){
+  .grid{grid-template-columns:1fr; }
+  #header{flex-wrap:wrap}
+  .header-right{justify-content:flex-start}
+}
+
+.card{
+  background:rgba(10,15,24,0.78);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: 0 20px 70px rgba(0,0,0,0.35);
+}
+
+.card-h{
+  padding:14px 14px 12px;
+  border-bottom:1px solid rgba(24,32,51,0.75);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:linear-gradient(180deg, rgba(125,211,252,0.06), rgba(10,15,24,0.0));
+}
+.card-title{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:12px;
+  color:rgba(242,247,255,0.92);
+}
+.card-title .accent{color:var(--ice);font-weight:900}
+.card-sub{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.card-b{
+  padding:14px;
+}
+
+.kv{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px;
+}
+.kv .row{
+  background:rgba(0,0,0,0.40);
+  border:1px solid rgba(24,32,51,0.85);
+  border-radius:12px;
+  padding:10px 10px;
+}
+.kv .k{
+  font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--cond);
+}
+.kv .v{
+  margin-top:6px;
+  font-size:14px;
+  font-weight:800;
+  color:var(--white);
+  font-family:var(--mono);
+}
+.kv .v small{font-size:11px;color:rgba(201,209,217,0.75);font-weight:700}
+
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 10px;border-radius:999px;
+  font-size:11px;
+  border:1px solid rgba(24,32,51,0.9);
+  background:rgba(0,0,0,0.40);
+  color:rgba(201,209,217,0.88);
+}
+.badge b{color:var(--white)}
+.badge.ok{border-color:rgba(46,242,180,0.35); background:rgba(46,242,180,0.06)}
+.badge.bad{border-color:rgba(255,79,109,0.35); background:rgba(255,79,109,0.06)}
+.badge.warn{border-color:rgba(255,122,61,0.35); background:rgba(255,122,61,0.06)}
+.badge.ice{border-color:rgba(125,211,252,0.35); background:rgba(125,211,252,0.06)}
+
+.hr{
+  height:1px;background:rgba(24,32,51,0.75);
+  margin:14px 0;
+}
+
+/* GAUGES */
+.gauge{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid rgba(24,32,51,0.9);
+  background:rgba(0,0,0,0.42);
+}
+.gauge .label{
+  min-width:140px;
+}
+.gauge .label .k{
+  font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--cond);
+}
+.gauge .label .v{
+  margin-top:4px;font-size:14px;font-weight:900;color:var(--white);font-family:var(--mono);
+}
+.bar{
+  height:10px;
+  flex:1;
+  border-radius:999px;
+  background:rgba(24,32,51,0.9);
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, rgba(255,79,109,0.95), rgba(255,122,61,0.95), rgba(46,242,180,0.95));
+  transition: width 220ms ease;
+}
+.fill.ice{
+  background:linear-gradient(90deg, rgba(125,211,252,0.92), rgba(165,180,252,0.92), rgba(46,242,180,0.88));
+}
+.gauge .score{
+  min-width:54px;
+  text-align:right;
+  font-size:15px;
+  font-weight:900;
+  color:var(--frost);
+}
+
+/* OPTIONS TABLE */
+.table-wrap{
+  border:1px solid rgba(24,32,51,0.85);
+  border-radius:14px;
+  overflow:hidden;
+  background:rgba(0,0,0,0.35);
+}
+.table-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px;
+  border-bottom:1px solid rgba(24,32,51,0.8);
+  background:linear-gradient(180deg, rgba(125,211,252,0.05), rgba(0,0,0,0));
+  flex-wrap:wrap;
+}
+.table-top .mini{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.mini label{
+  font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:var(--cond);
+}
+.mini input, .mini select{
+  height:22px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(24,32,51,0.9);
+  color:var(--white);
+  border-radius:10px;
+  padding:0 8px;
+  outline:none;
+  font-family:var(--mono);
+  font-size:11px;
+}
+.mini input{width:88px}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+}
+th, td{
+  padding:9px 10px;
+  border-bottom:1px solid rgba(24,32,51,0.65);
+  text-align:left;
+  white-space:nowrap;
+}
+th{
+  font-family:var(--cond);
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  font-size:10px;
+  color:rgba(201,209,217,0.85);
+  background:rgba(0,0,0,0.18);
+}
+tr:hover td{background:rgba(125,211,252,0.06)}
+tr.selected td{
+  background:rgba(46,242,180,0.07);
+  border-bottom-color:rgba(46,242,180,0.25);
+}
+td.muted{color:rgba(100,116,139,0.95)}
+td.good{color:rgba(46,242,180,0.95);font-weight:800}
+td.bad{color:rgba(255,79,109,0.95);font-weight:800}
+td.warn{color:rgba(255,122,61,0.95);font-weight:800}
+
+/* BLUEPRINT */
+.pre{
+  white-space:pre-wrap;
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.5;
+  color:rgba(242,247,255,0.92);
+  background:rgba(0,0,0,0.42);
+  border:1px solid rgba(24,32,51,0.9);
+  border-radius:14px;
+  padding:12px;
+  max-height:380px;
+  overflow:auto;
+}
+.small{
+  font-size:11px;color:rgba(100,116,139,0.95);line-height:1.35;
+}
+.news-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:240px;
+  overflow:auto;
+  padding-right:4px;
+}
+.news-item{
+  border:1px solid rgba(24,32,51,0.85);
+  background:rgba(0,0,0,0.38);
+  border-radius:12px;
+  padding:10px;
+}
+.news-item .t{
+  font-size:12px;
+  font-weight:800;
+  color:rgba(242,247,255,0.92);
+  line-height:1.25;
+}
+.news-item .m{
+  margin-top:6px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  color:rgba(100,116,139,0.95);
+  font-size:10px;
+}
+.news-item a{color:var(--ice);text-decoration:none}
+.news-item a:hover{text-decoration:underline}
+
+.toast{
+  position:fixed;
+  bottom:18px; left:18px;
+  z-index:99999;
+  max-width:520px;
+  padding:12px 14px;
+  background:rgba(0,0,0,0.78);
+  border:1px solid rgba(24,32,51,0.95);
+  border-radius:14px;
+  box-shadow:0 22px 70px rgba(0,0,0,0.45);
+  display:none;
+}
+.toast .h{
+  font-family:var(--cond);font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  color:var(--ice);font-size:11px;
+}
+.toast .b{margin-top:6px;font-size:12px;color:rgba(242,247,255,0.90);line-height:1.35}
+</style>
+</head>
+
+<body>
+  <div id="header">
+    <div class="logo">
+      ICEBERG <span class="family">SYNDICATE ALPHA</span> <span class="beta">BETA</span>
+    </div>
+
+    <div class="header-right">
+      <div class="pill">
+        <label>Symbol</label>
+        <input id="symbol" placeholder="AMD" value="AMD" style="width:92px;text-transform:uppercase;font-weight:900;text-align:center;">
+        <button class="btn" id="runBtn">ANALYZE CAPACITY</button>
+        <button class="btn secondary" id="clearBtn">CLEAR</button>
+      </div>
+
+      <div class="pill">
+        <label>Core URL</label>
+        <input id="coreUrl" placeholder="http://127.0.0.1:8012" style="width:220px">
+        <div class="status" title="Core status">
+          <span class="dot" id="coreDot"></span>
+          <span id="coreStatus">CORE: UNKNOWN</span>
+        </div>
+      </div>
+
+      <div class="pill">
+        <label>Tradier</label>
+        <input id="tradierToken" type="password" placeholder="Paste Bearer..." style="width:180px">
+        <select id="tradierEnv">
+          <option value="prod">prod</option>
+          <option value="sandbox">sandbox</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="terminal">
+    <div class="term-tag">SYSTEM INTERCEPT</div>
+    <div class="term-text" id="termText">
+      ICEBERG does not predict direction. It engineers deployable size: spreads, OI/volume, slippage budgets, clip plans, abort triggers.
+    </div>
+    <div class="term-hint" id="termHint">
+      If served by the core server, Core URL can stay blank. If opened as a file, set Core URL to your running server (e.g., http://127.0.0.1:8012).
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="grid">
+
+      <!-- LEFT: Passport + News Shock -->
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">Liquidity</span> Passport</div>
+            <div class="card-sub">Underlying + execution fragility signals</div>
+          </div>
+          <div class="badge ice" id="regimeBadge">REGIME: —</div>
+        </div>
+        <div class="card-b">
+          <div class="kv">
+            <div class="row">
+              <div class="k">Last</div>
+              <div class="v" id="pxLast">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Bid / Ask</div>
+              <div class="v" id="pxBA">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Spread</div>
+              <div class="v" id="pxSpr">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Quote Source</div>
+              <div class="v" id="pxSrc">—</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="gauge">
+            <div class="label">
+              <div class="k">News Shock</div>
+              <div class="v" id="newsShockLabel">—</div>
+            </div>
+            <div class="bar"><div class="fill" id="newsShockFill"></div></div>
+            <div class="score" id="newsShockScore">—</div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="badge" id="fragilityBadge">FRAGILITY: —</span>
+            <span class="badge" id="spreadBadge">SPREAD REGIME: —</span>
+            <span class="badge" id="tokenBadge">TRADIER: —</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card-title" style="margin-bottom:10px;"><span class="accent">Headlines</span> (top)</div>
+          <div class="news-list" id="newsList">
+            <div class="small">Run analyze to load headlines from the core server.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER: Options Liquidity Surface -->
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">Options</span> Liquidity Surface</div>
+            <div class="card-sub">Select a contract by liquidity (not edge). ICEBERG builds size + clip plans.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span class="badge ice" id="optStatus">CHAIN: —</span>
+            <button class="btn secondary" id="loadExpBtn">LOAD EXPIRATIONS</button>
+          </div>
+        </div>
+
+        <div class="card-b">
+          <div class="table-wrap">
+            <div class="table-top">
+              <div class="mini">
+                <label>Expiration</label>
+                <select id="expSelect" style="min-width:180px">
+                  <option value="">— load expirations —</option>
+                </select>
+              </div>
+              <div class="mini">
+                <label>Right</label>
+                <select id="rightSelect" style="min-width:92px">
+                  <option value="both">both</option>
+                  <option value="call">call</option>
+                  <option value="put">put</option>
+                </select>
+              </div>
+              <div class="mini">
+                <label>Max spr%</label>
+                <input id="maxSpr" value="12" />
+              </div>
+              <div class="mini">
+                <label>Min vol</label>
+                <input id="minVol" value="10" />
+              </div>
+              <div class="mini">
+                <label>ATM ±%</label>
+                <input id="atmBand" value="30" />
+              </div>
+              <div class="mini">
+                <label>Rows</label>
+                <select id="rowsSelect">
+                  <option value="40">40</option>
+                  <option value="60" selected>60</option>
+                  <option value="90">90</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="overflow:auto;max-height:520px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Contract</th>
+                    <th>Strike</th>
+                    <th>R</th>
+                    <th>DTE</th>
+                    <th>Bid</th>
+                    <th>Ask</th>
+                    <th>Mid</th>
+                    <th>Spr%</th>
+                    <th>Vol</th>
+                    <th>OI</th>
+                    <th>Cap</th>
+                  </tr>
+                </thead>
+                <tbody id="optBody">
+                  <tr><td class="muted" colspan="11">Load expirations, pick a date, then ICEBERG will fetch the chain and rank by liquidity capacity.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="small" id="selectionLine">
+            Selected: <b style="color:var(--white)">—</b> (ICEBERG uses this to estimate safe size + slippage budgets.)
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Capacity Score + Blueprint -->
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <div class="card-title"><span class="accent">Capacity</span> Blueprint</div>
+            <div class="card-sub">Size envelope + clip plan + abort triggers (execution engineering)</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn secondary" id="copyBtn">COPY PLAN</button>
+            <span class="badge ice" id="capBadge">CAPACITY: —</span>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="gauge">
+            <div class="label">
+              <div class="k">Capacity Score</div>
+              <div class="v" id="capLabel">—</div>
+            </div>
+            <div class="bar"><div class="fill ice" id="capFill"></div></div>
+            <div class="score" id="capScore">—</div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="kv">
+            <div class="row">
+              <div class="k">Stealth Envelope</div>
+              <div class="v" id="envStealth">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Normal Envelope</div>
+              <div class="v" id="envNormal">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Aggressive Envelope</div>
+              <div class="v" id="envAgg">—</div>
+            </div>
+            <div class="row">
+              <div class="k">Spread Tax (est.)</div>
+              <div class="v" id="sprTax">—</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card-title" style="margin-bottom:10px;"><span class="accent">Execution</span> Plan</div>
+          <div class="pre" id="planBox">Run analyze. ICEBERG will generate a capacity plan when a liquid contract is selected.</div>
+
+          <div class="hr"></div>
+
+          <div class="small">
+            ICEBERG is deliberately not a signal generator. It exists for one job: keep your size deployable without self-sabotaging fills.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="h" id="toastH">ICEBERG</div>
+    <div class="b" id="toastB">—</div>
+  </div>
+
+<script>
+/* =============================================================================
+   ICEBERG (BETA) — Capacity & Liquidity Engineering
+   - Uses your existing Redwood Core server for quote + news + health (no backend changes)
+   - Uses Tradier directly (token) to fetch expirations + option chains for OI/volume/spreads
+   - Does NOT compute EV/POP/signal — only capacity, slippage, and execution blueprint
+============================================================================= */
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, title="ICEBERG"){
+  const t = $('toast'); $('toastH').textContent = title; $('toastB').textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window.__toastTO);
+  window.__toastTO = setTimeout(()=>{ t.style.display = 'none'; }, 2400);
+}
+
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+function fmt(n, d=2){
+  if(n===null || n===undefined || Number.isNaN(n)) return "—";
+  const x = Number(n);
+  if(!Number.isFinite(x)) return "—";
+  return x.toLocaleString(undefined, {maximumFractionDigits:d, minimumFractionDigits:d});
+}
+function fmtInt(n){
+  if(n===null || n===undefined || Number.isNaN(n)) return "—";
+  const x = Math.round(Number(n));
+  if(!Number.isFinite(x)) return "—";
+  return x.toLocaleString();
+}
+function pct(n, d=1){ return (n===null || n===undefined || !Number.isFinite(n)) ? "—" : (Number(n)*100).toFixed(d) + "%"; }
+
+function coreBase(){
+  const raw = ($('coreUrl')?.value || localStorage.getItem('ice_core_url') || '').trim();
+  if(raw) return raw.replace(/\/+$/,'');
+  // If served over http(s), same-origin works. If file://, origin is "null" so default to localhost.
+  if(location && (location.protocol === 'http:' || location.protocol === 'https:')) return location.origin;
+  return "http://127.0.0.1:8012";
+}
+
+function saveCfg(){
+  localStorage.setItem('ice_core_url', $('coreUrl').value.trim());
+  localStorage.setItem('ice_tradier_token', $('tradierToken').value.trim());
+  localStorage.setItem('ice_tradier_env', $('tradierEnv').value);
+  localStorage.setItem('ice_symbol', $('symbol').value.trim().toUpperCase());
+  localStorage.setItem('ice_right', $('rightSelect').value);
+  localStorage.setItem('ice_maxSpr', $('maxSpr').value);
+  localStorage.setItem('ice_minVol', $('minVol').value);
+  localStorage.setItem('ice_atmBand', $('atmBand').value);
+  localStorage.setItem('ice_rows', $('rowsSelect').value);
+  localStorage.setItem('ice_exp', $('expSelect').value);
+}
+function loadCfg(){
+  const cu = localStorage.getItem('ice_core_url'); if(cu!==null) $('coreUrl').value = cu;
+  const tt = localStorage.getItem('ice_tradier_token'); if(tt!==null) $('tradierToken').value = tt;
+  const te = localStorage.getItem('ice_tradier_env'); if(te) $('tradierEnv').value = te;
+  const sy = localStorage.getItem('ice_symbol'); if(sy) $('symbol').value = sy;
+  const rt = localStorage.getItem('ice_right'); if(rt) $('rightSelect').value = rt;
+  const ms = localStorage.getItem('ice_maxSpr'); if(ms) $('maxSpr').value = ms;
+  const mv = localStorage.getItem('ice_minVol'); if(mv) $('minVol').value = mv;
+  const ab = localStorage.getItem('ice_atmBand'); if(ab) $('atmBand').value = ab;
+  const rr = localStorage.getItem('ice_rows'); if(rr) $('rowsSelect').value = rr;
+}
+
+function withTimeout(promise, ms=12000){
+  const ctrl = new AbortController();
+  const to = setTimeout(()=>ctrl.abort(), ms);
+  return { promise: (async()=>{ try{ return await promise(ctrl.signal); } finally{ clearTimeout(to); } })(), ctrl };
+}
+
+async function fetchJSON(url, opts={}, ms=12000){
+  const runner = (signal) => fetch(url, {...opts, signal});
+  const {promise} = withTimeout(runner, ms);
+  const res = await promise;
+  const ct = (res.headers.get('content-type')||'').toLowerCase();
+  if(!res.ok){
+    let t = "";
+    try{ t = ct.includes('application/json') ? JSON.stringify(await res.json()) : await res.text(); }catch(_){}
+    throw new Error(`HTTP ${res.status} ${res.statusText}${t?` — ${t.slice(0,240)}`:""}`);
+  }
+  if(ct.includes('application/json')) return await res.json();
+  const txt = await res.text();
+  try{ return JSON.parse(txt); }catch(_){ return {ok:false, raw:txt}; }
+}
+
+/* -----------------------------------------------------------------------------
+   Regime heuristics
+----------------------------------------------------------------------------- */
+function localRegime(){
+  const d = new Date();
+  const hh = d.getHours(), mm = d.getMinutes();
+  const mins = hh*60 + mm;
+
+  // US equities session in America/Chicago:
+  // 08:30–09:30 = open hour, 09:30–14:30 = mid, 14:30–15:00 = power half, 15:00–16:00 = close hour
+  // Outside = off-hours
+  const OPEN = 8*60+30, OPENH = 9*60+30, MIDEND = 14*60+30, POW = 15*60, CLOSE = 16*60;
+
+  if(mins >= OPEN && mins < OPENH) return {name:"OPEN HOUR", color:"warn"};
+  if(mins >= OPENH && mins < MIDEND) return {name:"MID SESSION", color:"ok"};
+  if(mins >= MIDEND && mins < POW) return {name:"POWER HALF", color:"warn"};
+  if(mins >= POW && mins < CLOSE) return {name:"CLOSE HOUR", color:"warn"};
+  return {name:"OFF-HOURS", color:"ice"};
+}
+
+function setBadge(el, text, kind="ice"){
+  el.textContent = text;
+  el.classList.remove('ok','bad','warn','ice');
+  el.classList.add(kind);
+}
+
+/* -----------------------------------------------------------------------------
+   Core server calls
+----------------------------------------------------------------------------- */
+async function pingCore(){
+  const base = coreBase();
+  try{
+    const j = await fetchJSON(`${base}/api/ping`, {method:'GET'}, 6000);
+    $('coreDot').className = 'dot ok';
+    $('coreStatus').textContent = `CORE: OK (${j?.version || 'running'})`;
+    return true;
+  }catch(e){
+    $('coreDot').className = 'dot bad';
+    $('coreStatus').textContent = `CORE: DOWN`;
+    return false;
+  }
+}
+
+async function coreQuote(symbol){
+  const base = coreBase();
+  const token = $('tradierToken').value.trim();
+  const env = $('tradierEnv').value;
+  const payload = {symbol, tradier_token: token, tradier_env: env};
+  const j = await fetchJSON(`${base}/api/quote`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }, 10000);
+  return j;
+}
+
+async function coreNews(symbol){
+  const base = coreBase();
+  const j = await fetchJSON(`${base}/api/news`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({symbol})
+  }, 14000);
+  return j;
+}
+
+/* -----------------------------------------------------------------------------
+   Tradier direct calls (for expirations + chains)
+----------------------------------------------------------------------------- */
+function tradierHeaders(){
+  const t = $('tradierToken').value.trim();
+  if(!t) return null;
+  const auth = t.startsWith('Bearer ') ? t : `Bearer ${t}`;
+  return { 'Authorization': auth, 'Accept': 'application/json' };
+}
+function tradierBase(){
+  return ($('tradierEnv').value === 'sandbox') ? 'https://sandbox.tradier.com/v1' : 'https://api.tradier.com/v1';
+}
+
+async function tradierQuoteFull(symbol){
+  const h = tradierHeaders();
+  if(!h) return null;
+  const url = `${tradierBase()}/markets/quotes?symbols=${encodeURIComponent(symbol)}`;
+  const j = await fetchJSON(url, {method:'GET', headers:h}, 10000);
+  let q = j?.quotes?.quote;
+  if(Array.isArray(q)) q = q[0];
+  return (q && typeof q === 'object') ? q : null;
+}
+
+async function tradierExpirations(symbol){
+  const h = tradierHeaders();
+  if(!h) throw new Error("Tradier token missing.");
+  const url = `${tradierBase()}/markets/options/expirations?symbol=${encodeURIComponent(symbol)}&includeAllRoots=true`;
+  const j = await fetchJSON(url, {method:'GET', headers:h}, 12000);
+  let dates = j?.expirations?.date || [];
+  if(!Array.isArray(dates)) dates = [dates];
+  return dates.filter(Boolean);
+}
+
+async function tradierChain(symbol, exp){
+  const h = tradierHeaders();
+  if(!h) throw new Error("Tradier token missing.");
+  const url = `${tradierBase()}/markets/options/chains?symbol=${encodeURIComponent(symbol)}&expiration=${encodeURIComponent(exp)}&greeks=false`;
+  const j = await fetchJSON(url, {method:'GET', headers:h}, 18000);
+  let opts = j?.options?.option || [];
+  if(!Array.isArray(opts)) opts = [opts];
+  return opts.filter(Boolean);
+}
+
+/* -----------------------------------------------------------------------------
+   ICEBERG computations
+----------------------------------------------------------------------------- */
+let STATE = {
+  symbol: "AMD",
+  spot: null,
+  quote: null,
+  quoteFull: null,
+  news: [],
+  expirations: [],
+  chain: [],
+  selected: null
+};
+
+function calcSpread(bid, ask){
+  const b = Number(bid), a = Number(ask);
+  if(!Number.isFinite(b) || !Number.isFinite(a) || a<=0) return {spr:null, sprPct:null, mid:null};
+  const mid = (a+b)/2;
+  const spr = a-b;
+  const sprPct = mid>0 ? (spr/mid) : null;
+  return {spr, sprPct, mid};
+}
+
+function dteFromExp(exp){
+  try{
+    const now = new Date();
+    const e = new Date(exp + "T16:00:00"); // assume close
+    const ms = e.getTime() - now.getTime();
+    return Math.max(0, Math.ceil(ms / (24*3600*1000)));
+  }catch(_){ return null; }
+}
+
+function liquidityCapacityScore({sprPct, vol, oi, mid}){
+  // Score is about deployability, not edge.
+  // Inputs are noisy; use robust buckets + penalties.
+  const s = (sprPct===null || !Number.isFinite(sprPct)) ? 0.25 : sprPct;
+  const V = Number(vol||0);
+  const O = Number(oi||0);
+  const M = Number(mid||0);
+
+  // Spread penalty (dominant)
+  let pSpr = 0;
+  if(s <= 0.02) pSpr = 0;
+  else if(s <= 0.05) pSpr = 10;
+  else if(s <= 0.10) pSpr = 25;
+  else if(s <= 0.20) pSpr = 45;
+  else pSpr = 65;
+
+  // Volume penalty
+  let pVol = 0;
+  if(V >= 5000) pVol = 0;
+  else if(V >= 1000) pVol = 10;
+  else if(V >= 200) pVol = 25;
+  else if(V >= 50) pVol = 45;
+  else if(V >= 10) pVol = 58;
+  else pVol = 70;
+
+  // OI penalty
+  let pOI = 0;
+  if(O >= 50000) pOI = 0;
+  else if(O >= 10000) pOI = 10;
+  else if(O >= 2000) pOI = 25;
+  else if(O >= 500) pOI = 45;
+  else if(O >= 100) pOI = 58;
+  else pOI = 70;
+
+  // Price sanity (tiny premia often have misleading % spreads)
+  let pPrem = 0;
+  if(M > 0 && M < 0.15) pPrem = 10;
+  if(M > 0 && M < 0.05) pPrem = 18;
+
+  const raw = 100 - (0.50*pSpr + 0.30*pVol + 0.20*pOI + pPrem);
+  return Math.round(clamp(raw, 0, 100));
+}
+
+function envelopeFromLiquidity({vol, oi, sprPct, mid}){
+  const V = Math.max(0, Math.floor(Number(vol||0)));
+  const O = Math.max(0, Math.floor(Number(oi||0)));
+  const s = (sprPct===null || !Number.isFinite(sprPct)) ? 0.25 : sprPct;
+  const M = Number(mid||0);
+
+  // Base envelopes from volume/OI fractions (conservative)
+  const useVol = V > 0;
+  const useOI = O > 0;
+
+  function byVol(frac){ return useVol ? Math.max(1, Math.floor(V * frac)) : null; }
+  function byOI(frac){ return useOI ? Math.max(1, Math.floor(O * frac)) : null; }
+
+  // Stealth: <= 10% daily volume and <= 1% OI
+  let stealth = null;
+  if(useVol && useOI) stealth = Math.min(byVol(0.10), byOI(0.01));
+  else if(useVol) stealth = byVol(0.08);
+  else if(useOI) stealth = byOI(0.006);
+
+  // Normal: <= 25% daily volume and <= 3% OI
+  let normal = null;
+  if(useVol && useOI) normal = Math.min(byVol(0.25), byOI(0.03));
+  else if(useVol) normal = byVol(0.18);
+  else if(useOI) normal = byOI(0.02);
+
+  // Aggressive: <= 50% daily volume and <= 7% OI
+  let aggressive = null;
+  if(useVol && useOI) aggressive = Math.min(byVol(0.50), byOI(0.07));
+  else if(useVol) aggressive = byVol(0.30);
+  else if(useOI) aggressive = byOI(0.04);
+
+  // Spread haircut
+  let haircut = 1.0;
+  if(s > 0.20) haircut = 0.25;
+  else if(s > 0.10) haircut = 0.45;
+  else if(s > 0.05) haircut = 0.65;
+  else if(s > 0.02) haircut = 0.85;
+
+  const fix = (n) => {
+    if(n===null || !Number.isFinite(n)) return null;
+    const x = Math.max(0, Math.floor(n * haircut));
+    return x;
+  };
+
+  stealth = fix(stealth);
+  normal = fix(normal);
+  aggressive = fix(aggressive);
+
+  // If mid is invalid or spreads too huge, force tiny
+  if(!Number.isFinite(M) || M <= 0) return {stealth:null, normal:null, aggressive:null, haircut};
+
+  return {stealth, normal, aggressive, haircut};
+}
+
+function estimateSpreadTax({spr, mid, contracts}){
+  // For buy then sell:
+  // If you cross both ways at worst, tax ≈ spread * 100 per contract
+  // If you work mid, tax can be ~40–70% of that. Provide range.
+  const S = Number(spr||0), M = Number(mid||0);
+  const N = Math.max(0, Math.floor(Number(contracts||0)));
+  if(!Number.isFinite(S) || !Number.isFinite(M) || M<=0 || N<=0) return null;
+  const worst = S * 100 * N;
+  const bestish = worst * 0.45;
+  return {bestish, worst};
+}
+
+function newsShockScore(items){
+  // Heuristic: count + keyword severity + recency within 24h (using published field if present)
+  if(!Array.isArray(items)) return {score:0,label:"NONE",flags:[]};
+
+  const now = Date.now();
+  const kw = [
+    {re:/earnings|guidance|revenue|EPS|quarter|Q[1-4]/i, w:18, tag:"EARNINGS"},
+    {re:/FDA|PDUFA|clinical|trial|phase\s?[1-3]|endpoint/i, w:22, tag:"BIO/FDA"},
+    {re:/SEC|8-K|10-K|10-Q|investigation|subpoena/i, w:16, tag:"SEC/LEGAL"},
+    {re:/offering|dilution|convertible|ATM\s+offering/i, w:18, tag:"DILUTION"},
+    {re:/merger|acquisition|buyout|takeover/i, w:14, tag:"M&A"},
+    {re:/downgrade|upgrade|price target|analyst/i, w:10, tag:"ANALYST"},
+    {re:/halt|delist|bankruptcy|restructuring/i, w:28, tag:"DISTRESS"},
+    {re:/lawsuit|settlement|fraud|accounting/i, w:22, tag:"LITIGATION"},
+    {re:/CEO|CFO|resign|departure|appoint/i, w:14, tag:"EXEC"}
+  ];
+
+  let score = 0;
+  const flags = new Set();
+  let count24 = 0;
+
+  for(const it of items){
+    const title = (it?.title || "").toString();
+    const published = (it?.published || it?.pubDate || "").toString();
+    let rec = 1.0;
+    const dt = Date.parse(published);
+    if(Number.isFinite(dt)){
+      const ageH = (now - dt) / 3600000;
+      if(ageH <= 24) { rec = 1.0; count24++; }
+      else if(ageH <= 72) rec = 0.55;
+      else rec = 0.25;
+    }else{
+      // unknown timestamp -> mild weight
+      rec = 0.45;
+    }
+
+    score += 2.5 * rec; // baseline per item
+    for(const k of kw){
+      if(k.re.test(title)){
+        score += k.w * rec;
+        flags.add(k.tag);
+      }
+    }
+  }
+
+  // Saturation + clamp
+  score = clamp(Math.round(score), 0, 100);
+
+  let label = "LOW";
+  if(score >= 75) label = "EXTREME";
+  else if(score >= 55) label = "HIGH";
+  else if(score >= 30) label = "MODERATE";
+  else if(score > 0) label = "LOW";
+  else label = "NONE";
+
+  return {score, label, flags:[...flags]};
+}
+
+/* -----------------------------------------------------------------------------
+   Rendering
+----------------------------------------------------------------------------- */
+function setNewsShock(score, label){
+  $('newsShockScore').textContent = score.toString();
+  $('newsShockLabel').textContent = label;
+  const fill = $('newsShockFill');
+  fill.style.width = `${clamp(score,0,100)}%`;
+  fill.classList.remove('ice');
+  // Color based on intensity
+  if(score >= 70) fill.style.background = 'linear-gradient(90deg, rgba(255,79,109,0.95), rgba(255,122,61,0.95))';
+  else if(score >= 35) fill.style.background = 'linear-gradient(90deg, rgba(255,122,61,0.95), rgba(240,192,64,0.95))';
+  else fill.style.background = 'linear-gradient(90deg, rgba(46,242,180,0.95), rgba(125,211,252,0.95))';
+}
+
+function renderNews(items){
+  const box = $('newsList');
+  box.innerHTML = "";
+  if(!items || items.length === 0){
+    box.innerHTML = `<div class="small">No headlines returned (or news feed unavailable).</div>`;
+    return;
+  }
+  const top = items.slice(0, 8);
+  for(const it of top){
+    const t = (it?.title || "—").toString();
+    const src = (it?.source || it?.publisher || "").toString();
+    const pub = (it?.published || it?.pubDate || "").toString();
+    const url = (it?.url || it?.link || "").toString();
+    const a = url ? `<a href="${url}" target="_blank" rel="noopener">open</a>` : '';
+    const div = document.createElement('div');
+    div.className = 'news-item';
+    div.innerHTML = `
+      <div class="t">${escapeHtml(t)}</div>
+      <div class="m">
+        <span>${escapeHtml(src || "source")} · ${escapeHtml(pub || "time unknown")}</span>
+        <span>${a}</span>
+      </div>
+    `;
+    box.appendChild(div);
+  }
+}
+
+function renderPassport(){
+  const q = STATE.quote || {};
+  const last = (q.last ?? null);
+  const bid = (q.bid ?? null);
+  const ask = (q.ask ?? null);
+  const sp = calcSpread(bid, ask);
+
+  $('pxLast').textContent = (last===null) ? "—" : `$${fmt(last, 2)}`;
+  $('pxBA').textContent = (bid===null && ask===null) ? "—" : `$${fmt(bid, 2)} / $${fmt(ask, 2)}`;
+  $('pxSpr').textContent = (sp.spr===null) ? "—" : `$${fmt(sp.spr, 3)} (${sp.sprPct!==null ? (sp.sprPct*100).toFixed(1)+'%' : '—'})`;
+  $('pxSrc').textContent = `${(q.source||'—').toString().toUpperCase()} · ${q.ts ? q.ts : ''}`;
+
+  // Spread regime badge
+  if(sp.sprPct === null){
+    setBadge($('spreadBadge'), "SPREAD REGIME: —", "ice");
+  }else{
+    const s = sp.sprPct;
+    if(s <= 0.02) setBadge($('spreadBadge'), "SPREAD REGIME: TIGHT", "ok");
+    else if(s <= 0.06) setBadge($('spreadBadge'), "SPREAD REGIME: NORMAL", "ice");
+    else if(s <= 0.12) setBadge($('spreadBadge'), "SPREAD REGIME: WIDE", "warn");
+    else setBadge($('spreadBadge'), "SPREAD REGIME: TOXIC", "bad");
+  }
+
+  // Token badge
+  const h = tradierHeaders();
+  setBadge($('tokenBadge'), h ? "TRADIER: ARMED" : "TRADIER: OFF", h ? "ok" : "warn");
+}
+
+function renderRegime(){
+  const r = localRegime();
+  const b = $('regimeBadge');
+  b.textContent = `REGIME: ${r.name}`;
+  b.classList.remove('ok','bad','warn','ice');
+  b.classList.add(r.color === 'ok' ? 'ok' : r.color === 'warn' ? 'warn' : 'ice');
+}
+
+function escapeHtml(s){
+  return (s||"").toString().replace(/[&<>"']/g, (c)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+/* -----------------------------------------------------------------------------
+   Options table + selection
+----------------------------------------------------------------------------- */
+function normalizeOpt(o){
+  const sym = (o.symbol || o.option_symbol || "").toString();
+  const strike = Number(o.strike);
+  const right = (o.option_type || o.right || o.put_call || "").toString().toLowerCase().startsWith('p') ? 'put' : 'call';
+  const bid = (o.bid===null || o.bid===undefined) ? null : Number(o.bid);
+  const ask = (o.ask===null || o.ask===undefined) ? null : Number(o.ask);
+  const vol = Number(o.volume || 0);
+  const oi  = Number(o.open_interest || o.oi || 0);
+  const exp = (o.expiration_date || o.expiration || $('expSelect').value || "").toString();
+  const dte = exp ? dteFromExp(exp) : null;
+
+  const sp = calcSpread(bid, ask);
+  const cap = liquidityCapacityScore({sprPct: sp.sprPct, vol, oi, mid: sp.mid});
+
+  // Liquidity index (for sorting): use log scales + spread penalty
+  const mid = sp.mid || 0;
+  const dollarVol = Math.max(0, vol * mid * 100);
+  const dollarOI = Math.max(0, oi * mid * 100);
+  const liqRaw = Math.log1p(dollarVol) + 0.65*Math.log1p(dollarOI) - 2.25*Math.log1p((sp.sprPct||0.25)*100);
+  const liq = Number.isFinite(liqRaw) ? liqRaw : -999;
+
+  return {sym, strike, right, bid, ask, vol, oi, exp, dte, mid: sp.mid, spr: sp.spr, sprPct: sp.sprPct, cap, liq};
+}
+
+function renderOptionsTable(){
+  const body = $('optBody');
+  const rows = parseInt($('rowsSelect').value || "60", 10);
+  const right = $('rightSelect').value;
+  const maxSpr = clamp(parseFloat($('maxSpr').value || "12")/100, 0.01, 0.95);
+  const minVol = Math.max(0, parseInt($('minVol').value || "0", 10));
+  const atmBand = clamp(parseFloat($('atmBand').value || "30")/100, 0.05, 2.00);
+
+  body.innerHTML = "";
+
+  if(!STATE.chain || STATE.chain.length === 0){
+    body.innerHTML = `<tr><td class="muted" colspan="11">No chain loaded. Pick an expiration.</td></tr>`;
+    return;
+  }
+
+  const spot = Number(STATE.spot||0);
+
+  let opts = STATE.chain.map(normalizeOpt);
+
+  // Filters
+  opts = opts.filter(o => o.sym);
+  if(right !== 'both') opts = opts.filter(o => o.right === right);
+
+  if(Number.isFinite(spot) && spot > 0){
+    const lo = spot*(1-atmBand), hi = spot*(1+atmBand);
+    opts = opts.filter(o => Number.isFinite(o.strike) && o.strike >= lo && o.strike <= hi);
+  }
+
+  opts = opts.filter(o => (o.sprPct===null ? true : o.sprPct <= maxSpr));
+  opts = opts.filter(o => o.vol >= minVol);
+
+  // Sort by liquidity (deployability)
+  opts.sort((a,b)=> (b.liq - a.liq));
+
+  // Slice and render
+  const view = opts.slice(0, rows);
+  if(view.length === 0){
+    body.innerHTML = `<tr><td class="muted" colspan="11">No rows match filters (try wider spr% / lower min vol / larger ATM band).</td></tr>`;
+    return;
+  }
+
+  for(const o of view){
+    const tr = document.createElement('tr');
+    const isSel = STATE.selected && STATE.selected.sym === o.sym;
+    if(isSel) tr.classList.add('selected');
+
+    const sprP = (o.sprPct===null) ? null : (o.sprPct*100);
+    const sprClass = (sprP===null) ? 'muted' : (sprP<=4 ? 'good' : sprP<=10 ? 'warn' : 'bad');
+    const capClass = (o.cap>=75 ? 'good' : o.cap>=50 ? 'warn' : 'bad');
+
+    tr.innerHTML = `
+      <td title="${escapeHtml(o.sym)}">${escapeHtml(shortSym(o.sym))}</td>
+      <td>${fmt(o.strike, 2)}</td>
+      <td>${o.right.toUpperCase().slice(0,1)}</td>
+      <td>${(o.dte===null) ? "—" : o.dte}</td>
+      <td>${o.bid===null ? "—" : fmt(o.bid, 2)}</td>
+      <td>${o.ask===null ? "—" : fmt(o.ask, 2)}</td>
+      <td>${o.mid===null ? "—" : fmt(o.mid, 2)}</td>
+      <td class="${sprClass}">${sprP===null ? "—" : sprP.toFixed(1)}</td>
+      <td>${fmtInt(o.vol)}</td>
+      <td>${fmtInt(o.oi)}</td>
+      <td class="${capClass}">${o.cap}</td>
+    `;
+
+    tr.addEventListener('click', ()=>{
+      STATE.selected = { ...o };
+      // rerender selected highlighting + blueprint
+      renderOptionsTable();
+      renderSelectionLine();
+      renderCapacityBlueprint();
+    });
+
+    body.appendChild(tr);
+  }
+}
+
+function shortSym(s){
+  // Tradier option symbols can be long; keep last chunk readable
+  const x = (s||"").toString();
+  if(x.length <= 18) return x;
+  return x.slice(0,6) + "…" + x.slice(-10);
+}
+
+function renderSelectionLine(){
+  const line = $('selectionLine');
+  if(!STATE.selected){
+    line.innerHTML = `Selected: <b style="color:var(--white)">—</b> (ICEBERG uses this to estimate safe size + slippage budgets.)`;
+    return;
+  }
+  const o = STATE.selected;
+  const sprP = (o.sprPct===null) ? "—" : (o.sprPct*100).toFixed(1) + "%";
+  line.innerHTML = `Selected: <b style="color:var(--white)">${escapeHtml(o.sym)}</b> · mid <b>$${fmt(o.mid,2)}</b> · spr <b>${sprP}</b> · vol <b>${fmtInt(o.vol)}</b> · oi <b>${fmtInt(o.oi)}</b>`;
+}
+
+/* -----------------------------------------------------------------------------
+   Capacity blueprint
+----------------------------------------------------------------------------- */
+function capLabelFromScore(score){
+  if(score >= 80) return {label:"INSTITUTIONAL", kind:"ok"};
+  if(score >= 65) return {label:"DEPLOYABLE", kind:"ice"};
+  if(score >= 50) return {label:"FRAGILE", kind:"warn"};
+  if(score >= 30) return {label:"TOXIC", kind:"bad"};
+  return {label:"NO DEPLOY", kind:"bad"};
+}
+
+function renderCapacityBlueprint(){
+  const o = STATE.selected;
+
+  // Default blank if no selection
+  if(!o){
+    $('capScore').textContent = "—";
+    $('capLabel').textContent = "—";
+    $('capFill').style.width = "0%";
+    setBadge($('capBadge'), "CAPACITY: —", "ice");
+
+    $('envStealth').textContent = "—";
+    $('envNormal').textContent  = "—";
+    $('envAgg').textContent     = "—";
+    $('sprTax').textContent     = "—";
+    $('planBox').textContent = "Run analyze. ICEBERG will generate a capacity plan when a liquid contract is selected.";
+    return;
+  }
+
+  const score = o.cap;
+  const capMeta = capLabelFromScore(score);
+
+  $('capScore').textContent = score.toString();
+  $('capLabel').textContent = capMeta.label;
+  $('capFill').style.width = `${clamp(score,0,100)}%`;
+
+  setBadge($('capBadge'), `CAPACITY: ${capMeta.label}`, capMeta.kind);
+
+  // Envelope
+  const env = envelopeFromLiquidity(o);
+
+  const mid = Number(o.mid||0);
+  const spr = Number(o.spr||0);
+  const sprPct = o.sprPct;
+
+  const showEnv = (n) => {
+    if(n===null || !Number.isFinite(n) || n<=0) return "—";
+    const notional = n * mid * 100;
+    return `${fmtInt(n)} ctrs  ·  ~$${fmtInt(notional)}`;
+  };
+
+  $('envStealth').textContent = showEnv(env.stealth);
+  $('envNormal').textContent  = showEnv(env.normal);
+  $('envAgg').textContent     = showEnv(env.aggressive);
+
+  // Spread tax estimate (use "normal" as default)
+  const nCtr = (env.normal && env.normal>0) ? env.normal : (env.stealth && env.stealth>0 ? env.stealth : env.aggressive);
+  const tax = estimateSpreadTax({spr, mid, contracts: nCtr||0});
+  if(!tax){
+    $('sprTax').textContent = "—";
+  }else{
+    $('sprTax').textContent = `$${fmtInt(tax.bestish)}  to  $${fmtInt(tax.worst)}`;
+  }
+
+  // Build execution plan
+  const shock = Number(STATE?.newsShock?.score ?? 0);
+  const frag = shock >= 70 ? "EXTREME" : shock >= 40 ? "HIGH" : shock >= 20 ? "MODERATE" : "LOW";
+
+  const chosen = (score >= 65) ? "NORMAL" : (score >= 45) ? "STEALTH" : "MICRO";
+  const targetCtr =
+    chosen==="NORMAL" ? (env.normal||0) :
+    chosen==="STEALTH" ? (env.stealth||0) :
+    Math.max(1, Math.min(3, env.stealth||1));
+
+  const clipCount =
+    chosen==="MICRO" ? 1 :
+    (score >= 80 ? clamp(Math.round(targetCtr / 18), 3, 9) :
+     score >= 65 ? clamp(Math.round(targetCtr / 12), 3, 10) :
+     clamp(Math.round(targetCtr / 7), 3, 12));
+
+  const perClip = Math.max(1, Math.floor(targetCtr / clipCount));
+  const remainder = targetCtr - (perClip*clipCount);
+
+  const tight = (sprPct!==null && sprPct <= 0.04);
+  const normal = (sprPct!==null && sprPct <= 0.10);
+
+  const orderStyle =
+    tight ? "LIMIT @ mid (or mid - $0.01) · cancel/replace 8–12s" :
+    normal ? "LIMIT @ bid + $0.01 (buy) · avoid market · patience" :
+    "PASSIVE ONLY · do NOT chase · if not filling, reduce size or walk";
+
+  const interval =
+    (score >= 80) ? "20–45s between clips" :
+    (score >= 65) ? "45–90s between clips" :
+    "90–180s between clips";
+
+  const abort =
+    frag==="EXTREME" ? [
+      "NEWS SHOCK EXTREME: avoid size; if trading, MICRO only.",
+      "Abort if spread widens > 1.6× baseline for 30s.",
+      "Abort if bid size collapses / quote turns one-sided."
+    ] : frag==="HIGH" ? [
+      "NEWS SHOCK HIGH: use STEALTH envelope; avoid open/close.",
+      "Abort on sudden spread blowout or volatility spike.",
+      "Abort if fills require chasing more than 2 ticks."
+    ] : [
+      "Abort if spread widens > 2× baseline or prints become gappy.",
+      "Abort if volume dries up (vol < 40% of expected)."
+    ];
+
+  // Impact estimate (very rough): size ratio vs volume + spread
+  const V = Math.max(1, Number(o.vol||1));
+  const ratio = targetCtr / V;
+  const extraSlipPct = clamp((sprPct||0.12) * (0.45 + 2.2*Math.sqrt(ratio)), 0, 0.35);
+  const extraSlip$ = extraSlipPct * mid * 100 * targetCtr;
+
+  const plan =
+`ICEBERG EXECUTION BLUEPRINT
+--------------------------------
+SYMBOL: ${STATE.symbol}
+CONTRACT: ${o.sym}
+RIGHT: ${o.right.toUpperCase()}  |  STRIKE: ${fmt(o.strike,2)}  |  DTE: ${o.dte ?? "—"}
+MID: $${fmt(mid,2)}  |  SPREAD: ${sprPct===null ? "—" : (sprPct*100).toFixed(1)+"%"}  |  VOL: ${fmtInt(o.vol)}  |  OI: ${fmtInt(o.oi)}
+
+DEPLOYMENT MODE: ${chosen}
+TARGET SIZE: ${fmtInt(targetCtr)} contracts  (~$${fmtInt(targetCtr*mid*100)} notional)
+
+ORDER STYLE:
+- ${orderStyle}
+
+CLIP PLAN:
+- ${clipCount} clips
+- ${perClip} contracts per clip${remainder>0 ? ` (+${remainder} distributed over first clips)` : ""}
+- ${interval}
+- Do not chase. If you miss fills, you reduce size or extend time — never force the tape.
+
+SLIPPAGE / IMPACT BUDGET (rough):
+- Spread tax (buy+sell): ${tax ? `$${fmtInt(tax.bestish)}–$${fmtInt(tax.worst)}` : "—"}
+- Additional impact risk (size/volume): ~$${fmtInt(extraSlip$)} (guardrail, not promise)
+- If realized slippage exceeds budget by 2× → stop trading this contract today.
+
+ABORT TRIGGERS:
+- ${abort.join("\n- ")}
+
+EXIT DISCIPLINE (capacity-safe):
+- Do not slam market exits if liquidity is fragile.
+- Scale-out: 40% / 30% / 30% into favorable prints.
+- If spread widens materially, exit using the same clip discipline as entry.
+
+NOTE:
+- ICEBERG is intentionally not an edge predictor.
+- It protects your edge by keeping your fills deployable.`;
+
+  $('planBox').textContent = plan;
+
+  // Fragility badge
+  if(frag==="EXTREME") setBadge($('fragilityBadge'), `FRAGILITY: ${frag}`, "bad");
+  else if(frag==="HIGH") setBadge($('fragilityBadge'), `FRAGILITY: ${frag}`, "warn");
+  else if(frag==="MODERATE") setBadge($('fragilityBadge'), `FRAGILITY: ${frag}`, "ice");
+  else setBadge($('fragilityBadge'), `FRAGILITY: ${frag}`, "ok");
+}
+
+/* -----------------------------------------------------------------------------
+   Actions
+----------------------------------------------------------------------------- */
+async function loadExpirations(){
+  saveCfg();
+  const symbol = ($('symbol').value || 'AMD').trim().toUpperCase();
+  STATE.symbol = symbol;
+  STATE.selected = null;
+  renderSelectionLine();
+  renderCapacityBlueprint();
+
+  const h = tradierHeaders();
+  if(!h){
+    toast("Paste a Tradier token to load expirations.", "TRADIER");
+    setBadge($('optStatus'), "CHAIN: TOKEN MISSING", "warn");
+    return;
+  }
+
+  setBadge($('optStatus'), "CHAIN: LOADING EXP…", "ice");
+
+  try{
+    const dates = await tradierExpirations(symbol);
+    STATE.expirations = dates;
+
+    const sel = $('expSelect');
+    sel.innerHTML = "";
+    sel.appendChild(new Option("— select expiration —", ""));
+    for(const d of dates.slice(0, 40)){
+      sel.appendChild(new Option(d, d));
+    }
+
+    // restore last exp if any
+    const lastExp = localStorage.getItem('ice_exp');
+    if(lastExp && dates.includes(lastExp)){
+      sel.value = lastExp;
+    }else{
+      // default to nearest (first)
+      sel.value = dates[0] || "";
+    }
+
+    saveCfg();
+    setBadge($('optStatus'), `CHAIN: ${dates.length} EXP`, "ok");
+
+    if(sel.value){
+      await loadChainForSelectedExp();
+    }
+  }catch(e){
+    setBadge($('optStatus'), "CHAIN: EXP FAIL", "bad");
+    toast(String(e.message||e), "EXPIRATIONS");
+  }
+}
+
+async function loadChainForSelectedExp(){
+  saveCfg();
+  const symbol = ($('symbol').value || 'AMD').trim().toUpperCase();
+  const exp = $('expSelect').value;
+  if(!exp){
+    setBadge($('optStatus'), "CHAIN: PICK EXP", "warn");
+    $('optBody').innerHTML = `<tr><td class="muted" colspan="11">Pick an expiration.</td></tr>`;
+    return;
+  }
+  const h = tradierHeaders();
+  if(!h){
+    setBadge($('optStatus'), "CHAIN: TOKEN MISSING", "warn");
+    return;
+  }
+  setBadge($('optStatus'), `CHAIN: LOADING ${exp}…`, "ice");
+
+  try{
+    const chain = await tradierChain(symbol, exp);
+    STATE.chain = chain;
+    setBadge($('optStatus'), `CHAIN: ${chain.length} OPTS`, "ok");
+
+    // best-effort auto-select the most liquid contract (by ICEBERG liquidity index)
+    const normalized = chain.map(normalizeOpt).filter(o=>o.sym);
+    normalized.sort((a,b)=>b.liq - a.liq);
+    STATE.selected = normalized[0] ? { ...normalized[0] } : null;
+
+    renderOptionsTable();
+    renderSelectionLine();
+    renderCapacityBlueprint();
+  }catch(e){
+    setBadge($('optStatus'), "CHAIN: LOAD FAIL", "bad");
+    toast(String(e.message||e), "CHAIN");
+  }
+}
+
+async function analyze(){
+  saveCfg();
+  renderRegime();
+
+  const ok = await pingCore();
+  if(!ok){
+    toast("Core server not reachable. Set Core URL (e.g., http://127.0.0.1:8012) and try again.", "CORE");
+  }
+
+  const symbol = ($('symbol').value || 'AMD').trim().toUpperCase();
+  STATE.symbol = symbol;
+  $('symbol').value = symbol;
+
+  // Quote via core
+  try{
+    const q = await coreQuote(symbol);
+    STATE.quote = q;
+    STATE.spot = q?.last ?? null;
+    renderPassport();
+  }catch(e){
+    toast(String(e.message||e), "QUOTE");
+    // keep UI from breaking
+    STATE.quote = {last:null,bid:null,ask:null,ts:"",source:"none"};
+    renderPassport();
+  }
+
+  // Enrich quote with direct Tradier (volume etc) if token exists (optional)
+  try{
+    const qf = await tradierQuoteFull(symbol);
+    STATE.quoteFull = qf;
+    // If core didn't give last, use tradier
+    if((STATE.spot===null || !Number.isFinite(STATE.spot)) && qf){
+      const last = Number(qf.last ?? qf.close ?? qf.ask ?? qf.bid);
+      if(Number.isFinite(last)) STATE.spot = last;
+    }
+  }catch(_){
+    // ignore
+  }
+
+  // News via core
+  try{
+    const n = await coreNews(symbol);
+    const items = (n && n.items) ? n.items : [];
+    STATE.news = Array.isArray(items) ? items : [];
+    renderNews(STATE.news);
+
+    const shock = newsShockScore(STATE.news);
+    STATE.newsShock = shock;
+    setNewsShock(shock.score, shock.label);
+
+    // Quick fragility badge uses shock label
+    if(shock.label==="EXTREME") setBadge($('fragilityBadge'), "FRAGILITY: EXTREME", "bad");
+    else if(shock.label==="HIGH") setBadge($('fragilityBadge'), "FRAGILITY: HIGH", "warn");
+    else if(shock.label==="MODERATE") setBadge($('fragilityBadge'), "FRAGILITY: MODERATE", "ice");
+    else if(shock.label==="LOW") setBadge($('fragilityBadge'), "FRAGILITY: LOW", "ok");
+    else setBadge($('fragilityBadge'), "FRAGILITY: NONE", "ok");
+
+  }catch(e){
+    STATE.news = [];
+    renderNews([]);
+    setNewsShock(0, "NONE");
+    setBadge($('fragilityBadge'), "FRAGILITY: —", "ice");
+  }
+
+  // If we have token and expirations not loaded, attempt auto-load (non-blocking)
+  if(tradierHeaders() && (!STATE.expirations || STATE.expirations.length===0)){
+    await loadExpirations();
+  }else{
+    // Still update the options table based on any existing chain + filters
+    renderOptionsTable();
+    renderSelectionLine();
+    renderCapacityBlueprint();
+  }
+
+  // Update terminal text
+  $('termText').textContent =
+    `ICEBERG: ${symbol} passport + liquidity surface loaded. Select a contract to generate deployable size envelopes + clip plan + abort triggers.`;
+}
+
+function clearAll(){
+  // keep config, clear state visuals
+  STATE = { symbol: STATE.symbol, spot:null, quote:null, quoteFull:null, news:[], expirations:STATE.expirations||[], chain:[], selected:null };
+  $('pxLast').textContent = "—";
+  $('pxBA').textContent = "—";
+  $('pxSpr').textContent = "—";
+  $('pxSrc').textContent = "—";
+  $('newsList').innerHTML = `<div class="small">Cleared. Run analyze to reload.</div>`;
+  setNewsShock(0, "NONE");
+  $('optBody').innerHTML = `<tr><td class="muted" colspan="11">Cleared. Pick an expiration to reload the chain.</td></tr>`;
+  $('selectionLine').innerHTML = `Selected: <b style="color:var(--white)">—</b> (ICEBERG uses this to estimate safe size + slippage budgets.)`;
+  $('planBox').textContent = "Cleared. Run analyze and select a contract.";
+  $('capFill').style.width = "0%";
+  $('capScore').textContent = "—";
+  $('capLabel').textContent = "—";
+  setBadge($('capBadge'), "CAPACITY: —", "ice");
+  $('envStealth').textContent = "—";
+  $('envNormal').textContent  = "—";
+  $('envAgg').textContent     = "—";
+  $('sprTax').textContent     = "—";
+  $('termText').textContent = "ICEBERG cleared. It engineers deployable size — not direction.";
+  renderRegime();
+  renderPassport();
+}
+
+/* -----------------------------------------------------------------------------
+   Clipboard
+----------------------------------------------------------------------------- */
+async function copyPlan(){
+  const txt = $('planBox').textContent || "";
+  if(!txt || txt.trim().length < 20){
+    toast("No plan to copy yet. Select a contract.", "COPY");
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast("Execution plan copied.", "COPY");
+  }catch(e){
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); toast("Execution plan copied.", "COPY"); }
+    catch(_){ toast("Copy failed. Select text manually.", "COPY"); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Wire-up
+----------------------------------------------------------------------------- */
+function bind(){
+  $('runBtn').addEventListener('click', analyze);
+  $('clearBtn').addEventListener('click', clearAll);
+  $('copyBtn').addEventListener('click', copyPlan);
+  $('loadExpBtn').addEventListener('click', loadExpirations);
+
+  // Config changes
+  ['coreUrl','tradierToken','tradierEnv','symbol','rightSelect','maxSpr','minVol','atmBand','rowsSelect','expSelect']
+    .forEach(id => $(id).addEventListener('change', async ()=>{
+      saveCfg();
+      if(id==='symbol'){
+        // do not auto-run; just normalize
+        $('symbol').value = ($('symbol').value||'').trim().toUpperCase();
+      }
+      if(id==='expSelect'){
+        await loadChainForSelectedExp();
+      }else{
+        // apply filters
+        renderOptionsTable();
+        renderSelectionLine();
+        renderCapacityBlueprint();
+      }
+    }));
+
+  $('symbol').addEventListener('keydown', (e)=>{
+    if(e.key==='Enter') analyze();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  loadCfg();
+  bind();
+  renderRegime();
+  await pingCore().catch(()=>{});
+  renderPassport();
+  // soft restore selected exp
+  const lastExp = localStorage.getItem('ice_exp');
+  if(lastExp && $('expSelect') && $('expSelect').options.length){
+    $('expSelect').value = lastExp;
+  }
+});
+
+/* -----------------------------------------------------------------------------
+   Minor: keep "selected expiration" persisted
+----------------------------------------------------------------------------- */
+$('expSelect')?.addEventListener('change', ()=>{
+  localStorage.setItem('ice_exp', $('expSelect').value || '');
+});
+
+/* -----------------------------------------------------------------------------
+   End
+----------------------------------------------------------------------------- */
+</script>
+
+</body>
+</html>

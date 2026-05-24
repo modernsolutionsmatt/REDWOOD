@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNDICATE ALPHA | STRATUM — SPREAD ARCHITECT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#05070b; --panel:#0a0f18; --border:#182033;
+  --gold:#f0c040; --gold2:#d4a520;
+  --green:#2ef2b4; --red:#ff4f6d; --blue:#60a5fa;
+  --purple:#b07cff; --orange:#ff7a3d; --cyan:#5eead4;
+  --text:#c9d1d9; --muted:#64748b; --white:#f2f7ff;
+  --mono:'Space Mono',monospace; --cond:'Barlow Condensed',sans-serif;
+  /* STRATUM accent — precision amber */
+  --amber:#f59e0b; --amber2:#d97706; --amber-dim:rgba(245,158,11,0.12);
+  --fire:#fb923c; --fire-dim:rgba(251,146,60,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(245,158,11,0.08), transparent 60%),
+    radial-gradient(1000px 600px at 80% 8%, rgba(251,146,60,0.09), transparent 55%),
+    radial-gradient(900px 500px at 60% 0%, rgba(96,165,250,0.06), transparent 58%),
+    linear-gradient(180deg,#05070b 0%,#070b12 45%,#05070b 100%);
+  color:var(--text);font-family:var(--mono);min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.02) 2px,rgba(255,255,255,0.02) 4px),
+    repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(255,255,255,0.012) 80px,rgba(255,255,255,0.012) 81px);
+}
+body::after{
+  content:'';position:fixed;left:-5vw;right:-5vw;bottom:-10vh;height:52vh;pointer-events:none;z-index:0;opacity:0.45;
+  background:
+    radial-gradient(900px 420px at 28% 48%,rgba(245,158,11,0.06),transparent 60%),
+    linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(5,7,11,0.95) 70%,rgba(5,7,11,1) 100%);
+  clip-path:polygon(0% 82%,6% 68%,13% 76%,22% 50%,30% 74%,38% 44%,48% 72%,58% 46%,67% 70%,78% 52%,88% 74%,100% 60%,100% 100%,0% 100%);
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+#header,.main,#tape{position:relative;z-index:2}
+
+/* ── HEADER ── */
+#header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 20px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(10,14,22,0.97),rgba(10,14,22,0.82));
+  backdrop-filter:blur(8px);z-index:100;
+}
+.logo{font-family:var(--cond);font-weight:900;font-size:18px;letter-spacing:3px;color:var(--amber);text-transform:uppercase;white-space:nowrap}
+.logo span{color:var(--fire);font-weight:300}
+.logo sub{font-size:9px;color:var(--muted);letter-spacing:1px;display:block;margin-top:-3px}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.55);padding:4px 10px;border:1px solid rgba(245,158,11,0.5);border-radius:10px}
+.search-box input{background:transparent;border:none;color:var(--white);font-family:var(--mono);font-size:16px;font-weight:bold;width:90px;text-transform:uppercase;outline:none;text-align:center}
+.scan-btn{background:var(--amber);color:#000;border:none;padding:7px 18px;font-family:var(--mono);font-weight:bold;cursor:pointer;border-radius:8px;font-size:11px;letter-spacing:1px;transition:.2s}
+.scan-btn:hover{background:var(--white)}
+.scan-btn:disabled{background:var(--muted);cursor:wait}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{background:rgba(0,0,0,0.5);border:1px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:8px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:var(--amber);color:var(--amber)}
+.spot-badge{font-family:var(--cond);font-size:14px;color:var(--white);font-weight:700;letter-spacing:1px}
+.spot-badge span{color:var(--amber);font-size:18px}
+
+/* ── SIGNAL TAPE ── */
+#tape{
+  background:rgba(0,0,0,0.6);border-bottom:1px solid rgba(245,158,11,0.2);
+  padding:5px 20px;font-size:10px;color:var(--muted);overflow:hidden;height:28px;
+  display:flex;align-items:center;gap:24px;letter-spacing:.5px;white-space:nowrap;
+}
+#tape-content{display:flex;gap:32px;animation:scrollTape 40s linear infinite;min-width:200%}
+@keyframes scrollTape{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tape-item{display:flex;align-items:center;gap:8px}
+.tape-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)}
+.tape-dot.bear{background:var(--red);box-shadow:0 0 4px var(--red)}
+.tape-sep{color:var(--border)}
+
+/* ── LAYOUT ── */
+.main{display:grid;grid-template-columns:220px 1fr 180px;gap:0;flex:1;min-height:0}
+
+/* ── LEFT PANEL (filters) ── */
+.left-panel{
+  border-right:1px solid var(--border);padding:16px 14px;overflow-y:auto;
+  background:rgba(10,14,22,0.4);
+}
+.panel-label{
+  font-family:var(--cond);font-size:10px;letter-spacing:2px;color:var(--amber);
+  text-transform:uppercase;margin-bottom:10px;margin-top:16px;padding-bottom:5px;
+  border-bottom:1px solid rgba(245,158,11,0.2);
+}
+.panel-label:first-child{margin-top:0}
+.filt-grp{margin-bottom:10px}
+.filt-grp label{display:block;font-size:9px;color:var(--muted);margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+.filt-grp input[type=number],
+.filt-grp select{
+  width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);color:var(--white);
+  padding:6px 8px;font-family:var(--mono);font-size:11px;border-radius:6px;outline:none;
+}
+.filt-grp input[type=number]:focus,
+.filt-grp select:focus{border-color:var(--amber)}
+.filt-grp select option{background:#0a0f18}
+
+.dir-btns{display:flex;gap:4px}
+.dir-btn{
+  flex:1;padding:6px 2px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-family:var(--mono);font-size:10px;cursor:pointer;border-radius:6px;transition:.2s;text-align:center;
+}
+.dir-btn.active{background:var(--amber);color:#000;border-color:var(--amber);font-weight:bold}
+.dir-btn.bear.active{background:var(--red);border-color:var(--red);color:#fff}
+
+.type-btns{display:flex;gap:4px;flex-wrap:wrap}
+.type-btn{
+  flex:1;min-width:calc(50% - 2px);padding:5px 4px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-family:var(--mono);font-size:9px;cursor:pointer;border-radius:6px;transition:.2s;text-align:center;
+}
+.type-btn.active{border-color:var(--amber);color:var(--amber);background:var(--amber-dim)}
+
+.scan-btn-full{
+  width:100%;padding:10px;margin-top:12px;background:var(--amber);color:#000;
+  border:none;font-family:var(--cond);font-size:14px;font-weight:900;letter-spacing:2px;
+  cursor:pointer;border-radius:8px;transition:.2s;
+}
+.scan-btn-full:hover{background:var(--white)}
+.scan-btn-full:disabled{background:var(--muted);cursor:wait}
+
+/* ── CENTER (cards) ── */
+.center{padding:16px;overflow-y:auto;min-height:0}
+.center-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.results-label{font-family:var(--cond);font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.results-count{font-family:var(--cond);font-size:18px;font-weight:900;color:var(--amber)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+
+/* ── SPREAD CARD ── */
+.spread-card{
+  background:rgba(10,14,22,0.75);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;transition:.2s;position:relative;
+}
+.spread-card:hover{border-color:rgba(245,158,11,0.4);transform:translateY(-1px);box-shadow:0 4px 20px rgba(245,158,11,0.08)}
+.spread-card.bull{border-left:3px solid var(--green)}
+.spread-card.bear{border-left:3px solid var(--red)}
+
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  background:linear-gradient(90deg,rgba(245,158,11,0.06),transparent);
+}
+.card-type{display:flex;align-items:center;gap:8px}
+.type-badge{
+  font-family:var(--cond);font-size:10px;font-weight:700;letter-spacing:1.5px;
+  padding:3px 8px;border-radius:4px;text-transform:uppercase;
+}
+.type-badge.bull-debit{background:rgba(46,242,180,0.15);color:var(--green);border:1px solid rgba(46,242,180,0.3)}
+.type-badge.bear-debit{background:rgba(255,79,109,0.15);color:var(--red);border:1px solid rgba(255,79,109,0.3)}
+.type-badge.bull-credit{background:rgba(46,242,180,0.12);color:var(--cyan);border:1px solid rgba(94,234,212,0.3)}
+.type-badge.bear-credit{background:rgba(176,124,255,0.15);color:var(--purple);border:1px solid rgba(176,124,255,0.3)}
+.structure-label{font-family:var(--cond);font-size:13px;font-weight:700;color:var(--white);letter-spacing:1px}
+.exp-badge{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:right}
+.dte-num{font-size:14px;font-weight:bold;color:var(--amber)}
+
+.card-body{padding:12px 14px}
+
+/* Strike diagram */
+.strike-diagram{margin-bottom:12px;position:relative}
+.strike-track{
+  height:6px;background:rgba(255,255,255,0.06);border-radius:3px;position:relative;
+  margin:20px 0 6px;
+}
+.strike-fill{
+  position:absolute;top:0;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,rgba(46,242,180,0.5),rgba(46,242,180,0.2));
+}
+.strike-fill.bear{background:linear-gradient(90deg,rgba(255,79,109,0.2),rgba(255,79,109,0.5))}
+.strike-marker{
+  position:absolute;top:-8px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:8px;font-weight:bold;
+}
+.strike-marker.long{color:var(--green)}
+.strike-marker.long.bear{color:var(--red)}
+.strike-marker.short{color:var(--amber)}
+.strike-marker.spot{color:var(--white)}
+.strike-tick{position:absolute;top:50%;transform:translateX(-50%) translateY(-50%);width:2px;height:14px;border-radius:1px}
+.strike-tick.long{background:var(--green)}
+.strike-tick.long.bear{background:var(--red)}
+.strike-tick.short{background:var(--amber)}
+.strike-tick.spot{background:var(--white)}
+.strike-labels{display:flex;justify-content:space-between;margin-top:2px}
+.slab{font-size:9px;color:var(--muted)}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.stat{background:rgba(0,0,0,0.3);border:1px solid rgba(24,32,51,0.8);border-radius:8px;padding:7px 10px;text-align:center}
+.stat-val{font-family:var(--cond);font-size:18px;font-weight:900;line-height:1}
+.stat-lbl{font-size:8px;color:var(--muted);letter-spacing:.5px;margin-top:3px;text-transform:uppercase}
+.stat.highlight{border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.06)}
+
+/* P&L chart */
+.pnl-wrap{position:relative;margin-bottom:10px}
+.pnl-label{font-size:8px;color:var(--muted);letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase}
+canvas.pnl-chart{width:100%;height:72px;border-radius:6px;background:rgba(0,0,0,0.3);display:block}
+
+/* Card footer */
+.card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-top:1px solid var(--border);
+  background:rgba(0,0,0,0.2);
+}
+.vector-score{display:flex;align-items:center;gap:6px}
+.vs-num{font-family:var(--cond);font-size:22px;font-weight:900}
+.vs-label{font-size:8px;color:var(--muted);letter-spacing:1px;line-height:1.4}
+.vs-grade{font-size:9px;font-weight:bold;letter-spacing:1px}
+.grade-ELITE{color:var(--amber)}
+.grade-STRONG{color:var(--green)}
+.grade-FAIR{color:var(--blue)}
+.grade-WEAK{color:var(--muted)}
+
+.kelly-box{text-align:center}
+.kelly-val{font-family:var(--cond);font-size:16px;font-weight:900;color:var(--cyan)}
+.kelly-lbl{font-size:8px;color:var(--muted);letter-spacing:.5px}
+
+.brief-btn{
+  background:transparent;border:1px solid rgba(245,158,11,0.4);color:var(--amber);
+  padding:6px 12px;border-radius:6px;font-family:var(--mono);font-size:9px;font-weight:bold;
+  cursor:pointer;letter-spacing:.5px;transition:.2s;
+}
+.brief-btn:hover{background:var(--amber-dim);border-color:var(--amber)}
+.brief-btn.copied{border-color:var(--green);color:var(--green)}
+
+/* ── RIGHT PANEL ── */
+.right-panel{
+  border-left:1px solid var(--border);padding:14px 12px;overflow-y:auto;
+  background:rgba(10,14,22,0.4);
+}
+.r-section{margin-bottom:18px}
+.r-label{font-family:var(--cond);font-size:9px;letter-spacing:2px;color:var(--amber);text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid rgba(245,158,11,0.2)}
+.r-stat{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10px}
+.r-stat .rv{font-weight:bold;color:var(--white);font-size:11px}
+.rv.pos{color:var(--green)}
+.rv.neg{color:var(--red)}
+.rv.amber{color:var(--amber)}
+
+.regime-badge{
+  width:100%;padding:8px;text-align:center;border-radius:8px;
+  font-family:var(--cond);font-size:13px;font-weight:700;letter-spacing:1px;
+  background:rgba(46,242,180,0.1);border:1px solid rgba(46,242,180,0.3);color:var(--green);
+  margin-bottom:10px;
+}
+.regime-badge.warn{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--amber)}
+.regime-badge.danger{background:rgba(255,79,109,0.1);border-color:rgba(255,79,109,0.3);color:var(--red)}
+
+.mini-bar-wrap{margin-bottom:8px}
+.mini-bar-label{font-size:8px;color:var(--muted);letter-spacing:.5px;margin-bottom:3px;text-transform:uppercase;display:flex;justify-content:space-between}
+.mini-bar-track{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:2px;transition:.5s}
+
+.log-box{
+  background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;
+  padding:8px;font-size:9px;color:var(--muted);line-height:1.7;max-height:160px;overflow-y:auto;
+}
+.log-line{display:flex;gap:6px}
+.log-line .lt{color:var(--amber);flex-shrink:0}
+.log-line .lm.ok{color:var(--green)}
+.log-line .lm.err{color:var(--red)}
+.log-line .lm.info{color:var(--blue)}
+
+/* ── EMPTY / LOADING STATES ── */
+.empty-state{
+  grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);
+}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.empty-title{font-family:var(--cond);font-size:24px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:2px}
+.empty-sub{font-size:11px;line-height:1.7;max-width:360px;margin:0 auto}
+
+.loading-card{
+  background:rgba(10,14,22,0.6);border:1px solid rgba(245,158,11,0.2);border-radius:14px;
+  padding:30px;text-align:center;grid-column:1/-1;
+  animation:loadPulse 1.4s ease-in-out infinite;
+}
+@keyframes loadPulse{0%,100%{opacity:.7}50%{opacity:1}}
+.loading-txt{font-family:var(--cond);font-size:16px;letter-spacing:3px;color:var(--amber)}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  z-index:5000;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+.modal{
+  background:#0a0f18;border:1px solid rgba(245,158,11,0.4);border-radius:16px;
+  width:min(480px,94vw);max-height:85vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.7);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:2px;color:var(--amber)}
+.modal-close{background:transparent;border:1px solid var(--border);color:var(--muted);padding:4px 10px;cursor:pointer;border-radius:5px;font-family:var(--mono);font-size:10px}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:16px 18px}
+.m-grp{margin-bottom:12px}
+.m-grp label{display:block;font-size:9px;color:var(--muted);margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+.m-grp input,.m-grp select{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);color:var(--white);padding:7px 10px;font-family:var(--mono);font-size:12px;border-radius:7px;outline:none}
+.m-grp input:focus,.m-grp select:focus{border-color:var(--amber)}
+.m-note{font-size:9px;color:var(--muted);line-height:1.6;margin-top:6px}
+.m-note.ok{color:var(--green)}
+.m-note.warn{color:var(--amber)}
+.m-note.err{color:var(--red)}
+.test-btn{width:100%;padding:10px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.5);color:var(--amber);font-family:var(--mono);font-weight:bold;cursor:pointer;border-radius:8px;font-size:11px;margin-top:8px;transition:.2s}
+.test-btn:hover{background:rgba(245,158,11,0.3)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">
+    SYNDICATE ALPHA <span>|</span> STRATUM
+    <sub>SPREAD ARCHITECT v1.0</sub>
+  </div>
+  <div class="search-box">
+    <input id="symbolInput" value="NVDA" placeholder="TICKER" maxlength="6" spellcheck="false">
+    <button class="scan-btn" id="scanBtn" onclick="runScan()">▶ SCAN</button>
+  </div>
+  <div class="hdr-actions">
+    <div class="spot-badge">SPOT: <span id="spot-val">--</span></div>
+    <button class="icon-btn" onclick="openSettings()">⚙ SETTINGS</button>
+  </div>
+</div>
+
+<!-- SIGNAL TAPE -->
+<div id="tape">
+  <div id="tape-content">
+    <span class="tape-item"><span class="tape-dot"></span>STRATUM READY — ENTER TICKER TO SCAN</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot bear"></span>DEBIT · CREDIT · DEFINED RISK · DEFINED REWARD</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot"></span>BULL CALL · BEAR PUT · BULL PUT · BEAR CALL</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot bear"></span>VECTOR SCORE 0-1000 · KELLY SIZING · EV/DAY RANKED</span>
+    <!-- Duplicate for seamless scroll -->
+    <span class="tape-item"><span class="tape-dot"></span>STRATUM READY — ENTER TICKER TO SCAN</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot bear"></span>DEBIT · CREDIT · DEFINED RISK · DEFINED REWARD</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot"></span>BULL CALL · BEAR PUT · BULL PUT · BEAR CALL</span>
+    <span class="tape-item tape-sep">|</span>
+    <span class="tape-item"><span class="tape-dot bear"></span>VECTOR SCORE 0-1000 · KELLY SIZING · EV/DAY RANKED</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+
+  <!-- LEFT: FILTERS -->
+  <div class="left-panel">
+    <div class="panel-label">Direction</div>
+    <div class="dir-btns">
+      <button class="dir-btn active" id="dir-auto"  onclick="setDir('auto')">AUTO</button>
+      <button class="dir-btn"        id="dir-bull"  onclick="setDir('bull')">BULL</button>
+      <button class="dir-btn bear"   id="dir-bear"  onclick="setDir('bear')">BEAR</button>
+    </div>
+
+    <div class="panel-label">Spread Type</div>
+    <div class="type-btns">
+      <button class="type-btn active" id="type-debit"  onclick="toggleType('debit')">DEBIT</button>
+      <button class="type-btn active" id="type-credit" onclick="toggleType('credit')">CREDIT</button>
+    </div>
+
+    <div class="panel-label">Expiry Range</div>
+    <div class="filt-grp">
+      <label>Min DTE</label>
+      <input type="number" id="min-dte" value="7" min="1" max="365">
+    </div>
+    <div class="filt-grp">
+      <label>Max DTE</label>
+      <input type="number" id="max-dte" value="60" min="1" max="365">
+    </div>
+
+    <div class="panel-label">Quality Gates</div>
+    <div class="filt-grp">
+      <label>Min R/R ratio</label>
+      <input type="number" id="min-rr" value="0.6" min="0.1" max="10" step="0.1">
+    </div>
+    <div class="filt-grp">
+      <label>Min POP %</label>
+      <input type="number" id="min-pop" value="35" min="10" max="85" step="5">
+    </div>
+    <div class="filt-grp">
+      <label>Max debit (% of stock)</label>
+      <input type="number" id="max-debit-pct" value="6" min="0.5" max="30" step="0.5">
+    </div>
+
+    <div class="panel-label">Results</div>
+    <div class="filt-grp">
+      <label>Max ideas</label>
+      <select id="top-n">
+        <option value="4">4</option>
+        <option value="6" selected>6</option>
+        <option value="8">8</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+
+    <button class="scan-btn-full" id="scanBtnLeft" onclick="runScan()">▶ FIND SPREADS</button>
+
+    <div style="margin-top:10px;font-size:9px;color:var(--muted);line-height:1.6;">
+      VECTOR SCORE ranks by:<br>
+      EV/Risk · POP · R/R · Liquidity · Cost Efficiency
+    </div>
+  </div>
+
+  <!-- CENTER: CARDS -->
+  <div class="center">
+    <div class="center-header">
+      <div class="results-label">SPREAD IDEAS</div>
+      <div id="results-count" style="font-family:var(--cond);font-size:13px;color:var(--muted)">—</div>
+    </div>
+    <div class="cards-grid" id="cards-grid">
+      <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <div class="empty-title">AWAITING SCAN</div>
+        <div class="empty-sub">Enter a ticker, configure your filters, and hit SCAN to surface the highest-conviction spread ideas ranked by Vector Score.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: CONTEXT -->
+  <div class="right-panel">
+    <div class="r-section">
+      <div class="r-label">Market Context</div>
+      <div id="regime-badge" class="regime-badge">AWAITING...</div>
+      <div class="r-stat"><span>SPY 20D Trend</span><span class="rv" id="spy-trend">--</span></div>
+      <div class="r-stat"><span>Realized Vol</span><span class="rv amber" id="rv-val">--</span></div>
+      <div class="r-stat"><span>Vol Percentile</span><span class="rv" id="vol-pct">--</span></div>
+    </div>
+
+    <div class="r-section">
+      <div class="r-label">Last Scan</div>
+      <div class="r-stat"><span>Symbol</span><span class="rv amber" id="ctx-sym">--</span></div>
+      <div class="r-stat"><span>Spot</span><span class="rv" id="ctx-spot">--</span></div>
+      <div class="r-stat"><span>Candidates</span><span class="rv" id="ctx-cands">--</span></div>
+      <div class="r-stat"><span>Ideas Found</span><span class="rv pos" id="ctx-found">--</span></div>
+      <div class="r-stat"><span>Timestamp</span><span class="rv" id="ctx-ts" style="font-size:8px">--</span></div>
+    </div>
+
+    <div class="r-section">
+      <div class="r-label">Best Idea</div>
+      <div id="best-summary" style="font-size:10px;color:var(--muted);line-height:1.8">
+        —
+      </div>
+    </div>
+
+    <div class="r-section">
+      <div class="r-label">Activity Log</div>
+      <div class="log-box" id="log-box">
+        <div class="log-line"><span class="lt">--:--</span><span class="lm info">System ready.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-backdrop" onclick="closeSettings(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">⚙ STRATUM SETTINGS</div>
+      <button class="modal-close" onclick="closeSettings()">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-grp">
+        <label>Core URL (STRATUM server)</label>
+        <div style="display:flex;gap:6px">
+          <input id="core-url" placeholder="http://localhost:8013" style="flex:1">
+          <button onclick="resetCoreUrl()" style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:var(--amber);padding:6px 10px;border-radius:6px;font-family:var(--mono);font-size:9px;cursor:pointer;white-space:nowrap">RESET</button>
+        </div>
+      </div>
+      <div class="m-note">Default: <b>http://localhost:8013</b> — Run stratum_server.py locally.</div>
+
+      <div class="m-grp" style="margin-top:14px">
+        <label>Tradier Token</label>
+        <input id="tradier-token" type="password" placeholder="Your Tradier Bearer token">
+      </div>
+      <div class="m-grp">
+        <label>Tradier Environment</label>
+        <select id="tradier-env">
+          <option value="prod">Production</option>
+          <option value="sandbox">Sandbox</option>
+        </select>
+      </div>
+      <div class="m-note warn">Token is stored locally in your browser only. Never transmitted except to your local server or Tradier.</div>
+
+      <button class="test-btn" onclick="testConnection()">▶ TEST CONNECTION</button>
+      <div id="conn-msg" class="m-note" style="margin-top:8px">▶ Not tested.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   STRATUM v1.0 — Spread Architect
+   SYNDICATE ALPHA | HIMALAYA FAMILY
+   Port: 8013 (stratum_server.py)
+============================================================================ */
+const $ = id => document.getElementById(id);
+const setText = (id,v) => { const e=$(id); if(e) e.textContent=v; };
+
+let _direction = 'auto';
+let _types = new Set(['debit','credit']);
+let _lastResult = null;
+
+/* ── Config ─────────────────────────────────────────────────────────────────*/
+function saveConfig(){
+  localStorage.setItem('stratum_core',   $('core-url')?.value?.trim()||'');
+  localStorage.setItem('stratum_token',  $('tradier-token')?.value?.trim()||'');
+  localStorage.setItem('stratum_env',    $('tradier-env')?.value||'prod');
+}
+function loadConfig(){
+  const cu = localStorage.getItem('stratum_core') || '';
+  // Only restore if it looks valid (not a stale port from another product)
+  const stale = [':8000',':8011',':8012'].some(p => cu.includes(p));
+  $('core-url').value = (cu && !stale) ? cu : DEFAULT_CORE;
+  const tt = localStorage.getItem('stratum_token');    if(tt) $('tradier-token').value = tt;
+  const te = localStorage.getItem('stratum_env');      if(te) $('tradier-env').value = te;
+}
+function resetCoreUrl(){
+  $('core-url').value = DEFAULT_CORE;
+  localStorage.setItem('stratum_core', DEFAULT_CORE);
+  $('conn-msg').textContent = '▶ Reset to ' + DEFAULT_CORE + ' — click TEST to verify.';
+  $('conn-msg').className = 'm-note';
+}
+
+const DEFAULT_CORE = 'http://localhost:8013';
+const DEFAULT_CORE = 'http://localhost:8013';
+function coreBase(){
+  // Always prefer the live input field value first
+  const fromInput = ($('core-url')?.value || '').trim();
+  if(fromInput) return fromInput.replace(/\/+$/,'');
+  const fromStorage = (localStorage.getItem('stratum_core') || '').trim();
+  // Reject stale values pointing to wrong ports (old products)
+  if(fromStorage && ![':8000',':8011',':8012'].some(p => fromStorage.includes(p))) {
+    return fromStorage.replace(/\/+$/,'');
+  }
+  return DEFAULT_CORE;
+}
+function tradierToken(){ return $('tradier-token')?.value?.trim() || localStorage.getItem('stratum_token') || ''; }
+function tradierEnv()  { return $('tradier-env')?.value || localStorage.getItem('stratum_env') || 'prod'; }
+
+/* ── UI state ────────────────────────────────────────────────────────────────*/
+function setDir(d){
+  _direction = d;
+  ['auto','bull','bear'].forEach(x=>{
+    const btn = $(`dir-${x}`);
+    if(!btn) return;
+    btn.classList.toggle('active', x===d);
+  });
+}
+function toggleType(t){
+  if(_types.has(t)) {
+    if(_types.size===1) return; // keep at least one
+    _types.delete(t);
+  } else {
+    _types.add(t);
+  }
+  $(`type-${t}`)?.classList.toggle('active', _types.has(t));
+}
+
+/* ── Modal ───────────────────────────────────────────────────────────────────*/
+function openSettings(){
+  loadConfig();
+  $('settingsModal').style.display='flex';
+}
+function closeSettings(e){
+  if(!e || e.target.id==='settingsModal') {
+    saveConfig();
+    $('settingsModal').style.display='none';
+  }
+}
+async function testConnection(){
+  $('conn-msg').textContent = '▶ Testing...';
+  $('conn-msg').className = 'm-note';
+  saveConfig();
+  try{
+    const r = await fetch(coreBase()+'/api/ping', {cache:'no-store'});
+    const j = await r.json();
+    if(j.ok){
+      $('conn-msg').textContent = `✓ ${j.version} — Connection OK`;
+      $('conn-msg').className = 'm-note ok';
+    } else {
+      $('conn-msg').textContent = '✗ Server responded but not OK';
+      $('conn-msg').className = 'm-note err';
+    }
+  }catch(e){
+    $('conn-msg').textContent = `✗ Cannot reach ${coreBase()} — Is stratum_server.py running?`;
+    $('conn-msg').className = 'm-note err';
+  }
+}
+
+/* ── Logging ─────────────────────────────────────────────────────────────────*/
+function addLog(msg, cls='info'){
+  const box = $('log-box');
+  if(!box) return;
+  const now = new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="lt">${now}</span><span class="lm ${cls}">${msg}</span>`;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+  if(box.children.length > 50) box.removeChild(box.firstChild);
+}
+
+/* ── API helpers ─────────────────────────────────────────────────────────────*/
+async function apiPOST(path, body){
+  const r = await fetch(coreBase()+path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body),
+    cache:'no-store',
+  });
+  if(!r.ok){
+    const txt = await r.text().catch(()=>'');
+    throw new Error(`${r.status}: ${txt.slice(0,120)}`);
+  }
+  return r.json();
+}
+
+/* ── Main scan ───────────────────────────────────────────────────────────────*/
+async function runScan(){
+  const symbol = ($('symbolInput')?.value||'').trim().toUpperCase();
+  if(!symbol){ alert('Enter a ticker symbol.'); return; }
+  const token = tradierToken();
+  if(!token){ openSettings(); addLog('No Tradier token — open settings.','err'); return; }
+
+  $('scanBtn').disabled = true;
+  $('scanBtn').textContent = '... SCANNING';
+  $('scanBtnLeft').disabled = true;
+  $('scanBtnLeft').textContent = '... SCANNING';
+
+  $('cards-grid').innerHTML = `<div class="loading-card"><div class="loading-txt">◈ SCANNING ${symbol} — BUILDING SPREAD UNIVERSE...</div></div>`;
+  $('results-count').textContent = '—';
+  addLog(`Scanning ${symbol}...`, 'info');
+
+  const params = {
+    symbol,
+    tradier_token: token,
+    tradier_env: tradierEnv(),
+    direction: _direction,
+    spread_types: Array.from(_types),
+    min_rr:       parseFloat($('min-rr')?.value||'0.6'),
+    max_debit_pct:parseFloat($('max-debit-pct')?.value||'6'),
+    min_pop:      parseFloat($('min-pop')?.value||'35'),
+    min_dte:      parseInt($('min-dte')?.value||'7'),
+    max_dte:      parseInt($('max-dte')?.value||'60'),
+    top_n:        parseInt($('top-n')?.value||'6'),
+  };
+
+  try{
+    const j = await apiPOST('/api/spreads', params);
+    if(!j.ok) throw new Error(j.error||'Scan failed');
+
+    _lastResult = j;
+    setText('spot-val', '$'+(j.spot||0).toFixed(2));
+    setText('ctx-sym', j.symbol);
+    setText('ctx-spot', '$'+(j.spot||0).toFixed(2));
+    setText('ctx-cands', j.total_candidates||0);
+    setText('ctx-found', j.count||0);
+    setText('ctx-ts', new Date(j.ts||Date.now()).toLocaleTimeString());
+
+    renderCards(j.spreads||[], j.spot||0);
+    $('results-count').textContent = `${j.count} ideas · ${j.total_candidates} candidates screened`;
+    addLog(`Found ${j.count} ideas from ${j.total_candidates} candidates.`, j.count>0?'ok':'info');
+    updateBest(j.spreads||[]);
+    updateTape(j.spreads||[], j.symbol);
+  }catch(e){
+    $('cards-grid').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠</div><div class="empty-title">SCAN FAILED</div><div class="empty-sub">${e.message}</div></div>`;
+    addLog('Scan failed: '+e.message, 'err');
+    $('results-count').textContent = 'Error';
+  }finally{
+    $('scanBtn').disabled=false;
+    $('scanBtn').textContent='▶ SCAN';
+    $('scanBtnLeft').disabled=false;
+    $('scanBtnLeft').textContent='▶ FIND SPREADS';
+  }
+}
+
+/* ── Render cards ────────────────────────────────────────────────────────────*/
+function typeBadgeClass(spread_type){
+  if(spread_type==='bull_call') return 'bull-debit';
+  if(spread_type==='bear_put')  return 'bear-debit';
+  if(spread_type==='bull_put')  return 'bull-credit';
+  return 'bear-credit';
+}
+function cardBullBear(spread_type){
+  return (spread_type==='bull_call'||spread_type==='bull_put') ? 'bull' : 'bear';
+}
+function rrColor(rr){ return rr>=1.5?'var(--green)':rr>=0.8?'var(--amber)':'var(--red)'; }
+function popColor(pop){ return pop>=60?'var(--green)':pop>=45?'var(--amber)':'var(--red)'; }
+function evColor(ev){ return ev>=0?'var(--green)':'var(--red)'; }
+function vsColor(vs){ return vs>=700?'var(--amber)':vs>=500?'var(--green)':vs>=300?'var(--blue)':'var(--muted)'; }
+
+function renderCards(spreads, spot){
+  const grid = $('cards-grid');
+  if(!spreads||spreads.length===0){
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">◉</div>
+      <div class="empty-title">NO IDEAS PASS GATES</div>
+      <div class="empty-sub">Loosen filters (lower R/R, wider DTE, higher max debit) or try a different ticker.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = spreads.map((sp,i) => makeCard(sp, spot, i)).join('');
+
+  // Draw P&L charts after DOM insert
+  spreads.forEach((sp,i)=>{
+    const cv = document.getElementById(`pnl-${i}`);
+    if(cv) drawPnL(cv, sp);
+  });
+}
+
+function makeCard(sp, spot, idx){
+  const bull = cardBullBear(sp.spread_type);
+  const badgeClass = typeBadgeClass(sp.spread_type);
+  const vsC = vsColor(sp.vector_score);
+  const label = sp.is_debit ? `DEBIT $${sp.net_premium}` : `CREDIT $${sp.net_premium}`;
+
+  const evSigned = sp.ev>=0?`+$${sp.ev.toFixed(0)}`:`-$${Math.abs(sp.ev).toFixed(0)}`;
+
+  return `
+  <div class="spread-card ${bull}">
+    <div class="card-header">
+      <div class="card-type">
+        <span class="type-badge ${badgeClass}">${sp.direction_label} ${sp.structure_label}</span>
+        <span class="structure-label">$${sp.K_long} / $${sp.K_short}</span>
+      </div>
+      <div class="exp-badge">
+        <div>${sp.expiration}</div>
+        <div><span class="dte-num">${sp.dte}</span> DTE</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      ${makeStrikeDiagram(sp, spot)}
+
+      <div class="stats-grid">
+        <div class="stat highlight">
+          <div class="stat-val" style="color:${rrColor(sp.rr)}">${sp.rr.toFixed(2)}x</div>
+          <div class="stat-lbl">R / R</div>
+        </div>
+        <div class="stat highlight">
+          <div class="stat-val" style="color:${popColor(sp.pop)}">${sp.pop.toFixed(0)}%</div>
+          <div class="stat-lbl">P.O.P.</div>
+        </div>
+        <div class="stat highlight">
+          <div class="stat-val" style="color:${evColor(sp.ev)}">${evSigned}</div>
+          <div class="stat-lbl">Exp. Value</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--green)">$${sp.max_profit.toFixed(0)}</div>
+          <div class="stat-lbl">Max Profit</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--red)">$${sp.max_loss.toFixed(0)}</div>
+          <div class="stat-lbl">Max Loss</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--amber)">$${sp.breakeven.toFixed(2)}</div>
+          <div class="stat-lbl">Breakeven</div>
+        </div>
+      </div>
+
+      <div class="pnl-wrap">
+        <div class="pnl-label">P&L AT EXPIRY</div>
+        <canvas class="pnl-chart" id="pnl-${idx}" width="600" height="144"></canvas>
+      </div>
+
+    </div>
+    <div class="card-footer">
+      <div class="vector-score">
+        <div>
+          <div class="vs-num" style="color:${vsC}">${sp.vector_score}</div>
+          <div class="vs-label">VECTOR<br>SCORE</div>
+          <div class="vs-grade grade-${sp.grade}">${sp.grade}</div>
+        </div>
+      </div>
+      <div class="kelly-box">
+        <div class="kelly-val">${sp.kelly_pct.toFixed(1)}%</div>
+        <div class="kelly-lbl">KELLY SIZE</div>
+        <div style="font-size:8px;color:var(--muted);margin-top:2px">¼-Kelly</div>
+      </div>
+      <div>
+        <div style="font-size:8px;color:var(--muted);margin-bottom:3px">COST</div>
+        <div style="font-family:var(--cond);font-size:14px;font-weight:700;color:var(--white)">${label}</div>
+        <div style="font-size:8px;color:var(--muted)">Width: $${(sp.width*100).toFixed(0)} / contract</div>
+      </div>
+      <button class="brief-btn" id="brief-${idx}" onclick="copyBrief(${idx})">COPY BRIEF</button>
+    </div>
+  </div>`;
+}
+
+function makeStrikeDiagram(sp, spot){
+  const lo = Math.min(sp.K_long, sp.K_short, spot, sp.breakeven) * 0.94;
+  const hi = Math.max(sp.K_long, sp.K_short, spot, sp.breakeven) * 1.06;
+  const range = hi - lo;
+  const pct = v => Math.max(2, Math.min(98, ((v-lo)/range)*100));
+
+  const lPct  = pct(sp.K_long);
+  const sPct  = pct(sp.K_short);
+  const spPct = pct(spot);
+  const bePct = pct(sp.breakeven);
+
+  const bull = sp.direction_label==='BULL';
+  const fillLeft  = bull ? lPct : sPct;
+  const fillRight = bull ? sPct : lPct;
+  const bearClass = bull ? '' : 'bear';
+
+  return `<div class="strike-diagram">
+    <div class="strike-track">
+      <div class="strike-fill ${bearClass}" style="left:${fillLeft}%;right:${100-fillRight}%"></div>
+      <div class="strike-tick ${bull?'long':'long '+bearClass}" style="left:${lPct}%"></div>
+      <div class="strike-tick short" style="left:${sPct}%"></div>
+      <div class="strike-tick spot" style="left:${spPct}%"></div>
+      <div class="strike-marker ${bull?'long':'long '+bearClass}" style="left:${lPct}%">
+        $${sp.K_long}<br>${bull?'LONG C':'LONG P'}
+      </div>
+      <div class="strike-marker short" style="left:${sPct}%">
+        $${sp.K_short}<br>${bull?'SHORT C':'SHORT P'}
+      </div>
+      <div class="strike-marker spot" style="left:${spPct}%">
+        $${spot.toFixed(1)}<br>SPOT
+      </div>
+    </div>
+    <div class="strike-labels">
+      <span class="slab">BE: $${sp.breakeven.toFixed(2)}</span>
+      <span class="slab">IV Long: ${sp.iv_long.toFixed(0)}% · Short: ${sp.iv_short.toFixed(0)}%</span>
+    </div>
+  </div>`;
+}
+
+/* ── P&L Canvas ──────────────────────────────────────────────────────────────*/
+function drawPnL(cv, sp){
+  const W = cv.offsetWidth || 400;
+  const H = cv.offsetHeight || 72;
+  cv.width = W * window.devicePixelRatio;
+  cv.height = H * window.devicePixelRatio;
+  const ctx = cv.getContext('2d');
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  const spot = sp.spot;
+  const K1 = Math.min(sp.K_long, sp.K_short);
+  const K2 = Math.max(sp.K_long, sp.K_short);
+  const bull = sp.direction_label==='BULL';
+
+  const lo = spot * 0.80;
+  const hi = spot * 1.20;
+
+  // P&L function at expiry
+  function pnl(S){
+    if(sp.spread_type === 'bull_call'){
+      if(S <= K1) return -sp.max_loss;
+      if(S >= K2) return sp.max_profit;
+      return ((S-K1)/(K2-K1)) * (sp.max_profit + sp.max_loss) - sp.max_loss;
+    } else if(sp.spread_type === 'bear_put'){
+      if(S >= K2) return -sp.max_loss;
+      if(S <= K1) return sp.max_profit;
+      return ((K2-S)/(K2-K1)) * (sp.max_profit + sp.max_loss) - sp.max_loss;
+    } else if(sp.spread_type === 'bull_put'){
+      // Short higher put, long lower put. Profit if S > K2 at expiry.
+      if(S >= K2) return sp.max_profit;
+      if(S <= K1) return -sp.max_loss;
+      return ((S-K1)/(K2-K1)) * (sp.max_profit + sp.max_loss) - sp.max_loss;
+    } else { // bear_call
+      if(S <= K1) return sp.max_profit;
+      if(S >= K2) return -sp.max_loss;
+      return ((K2-S)/(K2-K1)) * (sp.max_profit + sp.max_loss) - sp.max_loss;
+    }
+  }
+
+  const prices = [];
+  const N = 200;
+  for(let i=0;i<N;i++) prices.push(lo + (hi-lo)*i/(N-1));
+  const pnls = prices.map(pnl);
+
+  const minPnl = Math.min(...pnls) * 1.1;
+  const maxPnl = Math.max(...pnls) * 1.1;
+  const pRange = maxPnl - minPnl || 1;
+
+  function xOf(S){ return ((S-lo)/(hi-lo))*W; }
+  function yOf(p){ return H - ((p-minPnl)/pRange)*H; }
+
+  // Background
+  ctx.fillStyle = 'rgba(0,0,0,0)';
+  ctx.clearRect(0,0,W,H);
+
+  // Zero line
+  const y0 = yOf(0);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(W,y0); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Spot line
+  const xS = xOf(spot);
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2,3]);
+  ctx.beginPath(); ctx.moveTo(xS,0); ctx.lineTo(xS,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Breakeven line
+  const xBE = xOf(sp.breakeven);
+  ctx.strokeStyle = 'rgba(245,158,11,0.4)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(xBE,0); ctx.lineTo(xBE,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Fill area
+  ctx.beginPath();
+  ctx.moveTo(xOf(prices[0]), y0);
+  for(let i=0;i<prices.length;i++){
+    ctx.lineTo(xOf(prices[i]), yOf(pnls[i]));
+  }
+  ctx.lineTo(xOf(prices[prices.length-1]), y0);
+  ctx.closePath();
+
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  if(bull){
+    grad.addColorStop(0, 'rgba(46,242,180,0.25)');
+    grad.addColorStop(1, 'rgba(46,242,180,0.02)');
+  } else {
+    grad.addColorStop(0, 'rgba(255,79,109,0.25)');
+    grad.addColorStop(1, 'rgba(255,79,109,0.02)');
+  }
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Profit line
+  ctx.beginPath();
+  ctx.moveTo(xOf(prices[0]), yOf(pnls[0]));
+  for(let i=1;i<prices.length;i++) ctx.lineTo(xOf(prices[i]), yOf(pnls[i]));
+  ctx.strokeStyle = bull ? '#2ef2b4' : '#ff4f6d';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = 'rgba(100,116,139,0.9)';
+  ctx.font = `bold ${Math.round(9*window.devicePixelRatio/window.devicePixelRatio)}px monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillText(`+$${sp.max_profit.toFixed(0)}`, 4, 11);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255,79,109,0.8)';
+  ctx.fillText(`-$${sp.max_loss.toFixed(0)}`, W-4, H-3);
+}
+
+/* ── Copy brief ──────────────────────────────────────────────────────────────*/
+function copyBrief(idx){
+  if(!_lastResult) return;
+  const sp = _lastResult.spreads[idx];
+  if(!sp) return;
+
+  const typeLabel = {
+    bull_call: 'Bull Call Spread (Debit)',
+    bear_put:  'Bear Put Spread (Debit)',
+    bull_put:  'Bull Put Spread (Credit)',
+    bear_call: 'Bear Call Spread (Credit)',
+  }[sp.spread_type] || sp.spread_type;
+
+  const brief = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STRATUM TRADE BRIEF — SYNDICATE ALPHA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SYMBOL    : ${_lastResult.symbol}
+STRUCTURE : ${typeLabel}
+EXPIRY    : ${sp.expiration} (${sp.dte} DTE)
+STRIKES   : Buy $${sp.K_long} / Sell $${sp.K_short}
+WIDTH     : $${sp.width.toFixed(0)} ($${(sp.width*100).toFixed(0)}/contract)
+
+${sp.is_debit ? 'NET DEBIT' : 'NET CREDIT'} : $${sp.net_premium.toFixed(0)} / contract
+MAX PROFIT: $${sp.max_profit.toFixed(0)} per contract
+MAX LOSS  : $${sp.max_loss.toFixed(0)} per contract
+BREAKEVEN : $${sp.breakeven.toFixed(2)}
+
+R/R RATIO : ${sp.rr.toFixed(2)}x
+P.O.P.    : ${sp.pop.toFixed(1)}%
+EXP. VALUE: ${sp.ev>=0?'+':''}$${sp.ev.toFixed(0)}
+EV / DAY  : ${sp.ev_per_day>=0?'+':''}$${sp.ev_per_day.toFixed(2)}
+
+VECTOR SCORE : ${sp.vector_score} / 1000 (${sp.grade})
+KELLY SIZE   : ${sp.kelly_pct.toFixed(1)}% of portfolio (¼-Kelly)
+LIQUIDITY    : ${sp.liquidity}/100
+IV (LONG)    : ${sp.iv_long.toFixed(1)}%
+IV (SHORT)   : ${sp.iv_short.toFixed(1)}%
+
+SPOT PRICE: $${(_lastResult.spot||0).toFixed(2)}
+TIMESTAMP : ${new Date().toISOString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Generated by STRATUM — SYNDICATE ALPHA
+NOT FINANCIAL ADVICE. ALL RISK IS YOURS.
+`.trim();
+
+  navigator.clipboard?.writeText(brief).then(()=>{
+    const btn = $(`brief-${idx}`);
+    if(btn){ btn.textContent='✓ COPIED'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='COPY BRIEF'; btn.classList.remove('copied'); },2000); }
+  }).catch(()=>{
+    prompt('Copy this trade brief:', brief);
+  });
+}
+
+/* ── Right panel updates ─────────────────────────────────────────────────────*/
+function updateBest(spreads){
+  const box = $('best-summary');
+  if(!box) return;
+  if(!spreads||spreads.length===0){ box.textContent='—'; return; }
+  const best = spreads[0];
+  box.innerHTML = `
+    <b style="color:var(--amber)">${best.direction_label} ${best.structure_label}</b><br>
+    $${best.K_long} / $${best.K_short} · ${best.expiration}<br>
+    R/R: <b style="color:var(--green)">${best.rr.toFixed(2)}x</b> &nbsp;
+    POP: <b style="color:var(--green)">${best.pop.toFixed(0)}%</b><br>
+    EV: ${best.ev>=0?'<b style="color:var(--green)">':'<b style="color:var(--red)">'}${best.ev>=0?'+':''}$${Math.abs(best.ev).toFixed(0)}</b> &nbsp;
+    Score: <b style="color:var(--amber)">${best.vector_score}</b>
+  `;
+}
+
+function updateTape(spreads, symbol){
+  if(!spreads||spreads.length===0) return;
+  const content = $('tape-content');
+  if(!content) return;
+  const items = spreads.slice(0,4).map(sp=>{
+    const bull = sp.direction_label==='BULL';
+    return `<span class="tape-item"><span class="tape-dot ${bull?'':'bear'}"></span>${symbol} ${sp.direction_label} ${sp.structure_label} $${sp.K_long}/$${sp.K_short} · R/R ${sp.rr.toFixed(1)}x · POP ${sp.pop.toFixed(0)}% · Score ${sp.vector_score}</span><span class="tape-item tape-sep">|</span>`;
+  });
+  // Duplicate for seamless loop
+  content.innerHTML = [...items,...items].join('');
+}
+
+/* ── Market regime (simple, no server call) ─────────────────────────────────*/
+function setRegimeUnknown(){
+  const badge = $('regime-badge');
+  if(badge){ badge.textContent='AWAITING SCAN'; badge.className='regime-badge'; }
+  setText('spy-trend','--');
+  setText('rv-val','--');
+  setText('vol-pct','--');
+}
+
+/* ── Init ────────────────────────────────────────────────────────────────────*/
+document.addEventListener('DOMContentLoaded',()=>{
+  loadConfig();
+  setRegimeUnknown();
+  $('symbolInput').addEventListener('keydown',e=>{ if(e.key==='Enter') runScan(); });
+  ['core-url','tradier-token','tradier-env'].forEach(id=>{
+    $(id)?.addEventListener('change',saveConfig);
+  });
+});
+</script>
+</body>
+</html>

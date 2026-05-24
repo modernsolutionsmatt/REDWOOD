@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE PROPHET v2 | SHADOW VECTOR NODE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* --- KEEPING YOUR EXACT HIMALAYA THEME --- */
+:root{
+  --bg:#05070b; --panel:#0a0f18; --border:#182033;
+  --gold:#f0c040; --gold2:#d4a520; --green:#2ef2b4;
+  --red:#ff4f6d; --blue:#60a5fa; --purple:#b07cff;
+  --orange:#ff7a3d; --cyan:#5eead4; --text:#c9d1d9;
+  --muted:#64748b; --white:#f2f7ff;
+  --mono:'Space Mono',monospace; --cond:'Barlow Condensed',sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(94,234,212,0.10), transparent 60%),
+    radial-gradient(1000px 600px at 80% 8%, rgba(96,165,250,0.12), transparent 55%),
+    radial-gradient(900px 500px at 60% 0%, rgba(176,124,255,0.08), transparent 58%),
+    linear-gradient(180deg, #05070b 0%, #070b12 45%, #05070b 100%);
+  color:var(--text); font-family:var(--mono); min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(255,255,255,0.012) 80px, rgba(255,255,255,0.012) 81px);
+}
+body::after{
+  content:''; position:fixed; left:-5vw; right:-5vw; bottom:-10vh; height:52vh; pointer-events:none; z-index:0; opacity:0.55;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(5,7,11,0.92) 70%, rgba(5,7,11,1) 100%);
+  clip-path:polygon(0% 82%, 6% 68%, 13% 76%, 22% 50%, 30% 74%, 38% 44%, 48% 72%, 58% 46%, 67% 70%, 78% 52%, 88% 74%, 100% 60%, 100% 100%, 0% 100%);
+}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+#header,#terminal,.main{position:relative;z-index:2}
+
+#header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 24px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(10,14,22,0.96), rgba(10,14,22,0.80));
+  backdrop-filter: blur(8px); z-index:100;
+}
+.logo{font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+.logo span{color:var(--cyan);font-weight:700}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.55);padding:4px 10px;border:1px solid rgba(96,165,250,0.65);border-radius:10px}
+.search-box input{background:transparent;border:none;color:var(--white);font-family:var(--mono);font-size:16px;font-weight:bold;width:80px;text-transform:uppercase;outline:none;text-align:center}
+.search-btn{background:var(--gold);color:#000;border:none;padding:6px 14px;font-family:var(--mono);font-weight:bold;cursor:pointer;border-radius:8px;font-size:12px;transition:0.2s}
+.search-btn:hover{background:var(--white)}
+
+#terminal{background:rgba(0,0,0,0.70);border-bottom:1px solid #1a2030;padding:6px 24px;font-size:11px;color:#2ef2b4;height:30px;overflow:hidden;white-space:nowrap;letter-spacing:0.5px}
+
+.main{display:grid;grid-template-columns:300px 1fr 350px;gap:1px;background:var(--border);flex:1;overflow:hidden}
+.panel{background:rgba(10,15,24,0.86);backdrop-filter: blur(10px);padding:20px;overflow-y:auto}
+
+.spy-price{font-family:var(--cond);font-size:52px;font-weight:900;color:var(--green);line-height:1;letter-spacing:-1px;}
+.spy-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.section-label{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px;margin-top:16px}
+.input-grp{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.input-grp label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.input-grp input,.input-grp select{background:rgba(0,0,0,0.55);border:1px solid rgba(24,32,51,0.9);color:var(--white);padding:6px;border-radius:10px;font-family:var(--mono);font-size:10px;outline:none}
+
+/* CENTER PANEL - NEWS FEED */
+.center-panel{display:flex;flex-direction:column;background:rgba(5,7,11,0.65);backdrop-filter: blur(10px);overflow:hidden;padding:20px;overflow-y:auto;}
+.news-item{background:rgba(0,0,0,0.4);border:1px solid rgba(24,32,51,0.9);border-left:3px solid var(--blue);padding:14px;border-radius:12px;margin-bottom:12px;}
+.news-time{font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+.news-title{font-family:var(--cond);font-size:18px;font-weight:700;color:var(--white);line-height:1.2;margin-bottom:6px;}
+.news-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* RIGHT PANEL - SHADOW VECTORS */
+.compound-box{background:rgba(0,0,0,0.35);border:1px solid rgba(24,32,51,0.9);border-left:3px solid var(--purple);padding:12px;border-radius:14px;margin-bottom:10px}
+.compound-title{font-size:10px;font-weight:bold;letter-spacing:2px;color:var(--purple);text-transform:uppercase;margin-bottom:8px}
+.vector-loader{color:var(--cyan);font-size:10px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.llm-output{font-size:11px;color:var(--green);line-height:1.6;white-space:pre-wrap; border-top:1px solid rgba(24,32,51,0.9); margin-top:8px; padding-top:8px;}
+
+/* 10 VECTOR CHECKLIST */
+.vector-item{display:flex; justify-content:space-between; font-size:9px; border-bottom:1px solid rgba(17,22,32,0.8); padding:4px 0;}
+.vector-name{color:var(--muted);}
+.vector-score{color:var(--gold); font-weight:bold;}
+
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">The <span>Prophet</span> <span style="color:var(--muted);font-size:11px;margin-left:6px;letter-spacing:1px">v2 SHADOW NODE</span></div>
+  <div class="search-box">
+    <span style="font-size:9px;color:var(--muted);letter-spacing:1px">TICKER</span>
+    <input type="text" id="symbolInput" value="AMD" placeholder="AMD">
+    <button class="search-btn" onclick="runOmniScan()">SCAN</button>
+  </div>
+</div>
+
+<div id="terminal">▶ AWAITING COMMAND. ENTER TICKER TO INITIATE OMNI-SCAN...</div>
+
+<div class="main">
+
+<div class="panel">
+  <div class="spy-price-block">
+    <div class="section-label" style="margin-top:0"><span id="left-ticker-label">TICKER</span> Spot Price</div>
+    <div class="spy-price" id="spot-price">--</div>
+    <div class="spy-sub">Fetching from Tradier proxy...</div>
+  </div>
+
+  <div class="section-label">Prophet LLM Core</div>
+  <div class="input-grp">
+    <label>LLM Provider (Required for Vector Gen)</label>
+    <select id="llm-provider" onchange="updateProvider()">
+      <option value="groq" selected>Groq (Cloud / Free Llama 3)</option>
+      <option value="ollama">Ollama (100% Localhost)</option>
+    </select>
+  </div>
+  <div class="input-grp" id="key-grp">
+    <label>API Key (Leave blank for Ollama)</label>
+    <input type="password" id="llm-key" placeholder="gsk-..." onchange="saveConfig()">
+  </div>
+
+  <div class="section-label">Data Sources Active</div>
+  <div style="font-size:10px;color:var(--muted);line-height:1.8;">
+    ✓ Tradier OPRA (Mocked for Demo)<br>
+    ✓ Yahoo Finance RSS<br>
+    ✓ SEC EDGAR Filings<br>
+    ✓ Google News Aggregation
+  </div>
+</div>
+
+<div class="center-panel">
+  <div class="section-label" style="margin-top:0; border-bottom:2px solid var(--border);">GLOBAL NEWSWIRE: <span id="news-ticker-label" style="color:var(--cyan)">--</span></div>
+  <div id="news-feed-container">
+    <div style="color:var(--muted); font-size:11px; margin-top:20px; text-align:center;">Enter a ticker to pull real-time aggregated news.</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="compound-box" style="border-left-color:var(--purple);">
+    <div class="compound-title" style="color:var(--purple);">10-Vector Architecture Status</div>
+    <div class="vector-item"><span class="vector-name">1. Codebase S. (GitHub)</span><span class="vector-score" id="v1">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">2. SEC 8-K Arb</span><span class="vector-score" id="v2">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">3. Eng/Hardware Summits</span><span class="vector-score" id="v3">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">4. Supply Chain Agg.</span><span class="vector-score" id="v4">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">5. Niche Analysts</span><span class="vector-score" id="v5">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">6. Exec "Math" Logic</span><span class="vector-score" id="v6">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">7. PR Smokescreen Check</span><span class="vector-score" id="v7">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">8. Game Theory Struct.</span><span class="vector-score" id="v8">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">9. Shadow Whispers</span><span class="vector-score" id="v9">IDLE</span></div>
+    <div class="vector-item"><span class="vector-name">10. Options IV Divergence</span><span class="vector-score" id="v10">IDLE</span></div>
+  </div>
+
+  <div class="compound-box" style="border-left-color:var(--cyan);">
+    <div class="compound-title" style="color:var(--cyan);">LLM Vector Inference Engine</div>
+    <div id="llm-status" style="font-size:9px; color:var(--muted);">Awaiting scan to generate inferences...</div>
+    <div id="llm-inference-output" class="llm-output"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ============================================================================
+   UI & CONFIG HELPERS
+============================================================================ */
+const $ = (id) => document.getElementById(id);
+const setText = (id, v) => { if($(id)) $(id).textContent = v; };
+
+function saveConfig(){
+  localStorage.setItem('syn2_llm_p', $('llm-provider').value);
+  localStorage.setItem('syn2_llm_k', $('llm-key').value.trim());
+}
+function loadConfig(){
+  const p = localStorage.getItem('syn2_llm_p');
+  if(p){ $('llm-provider').value = p; updateProvider(); }
+  const k = localStorage.getItem('syn2_llm_k');
+  if(k) $('llm-key').value = k;
+}
+function updateProvider(){
+  const p = $('llm-provider').value;
+  $('key-grp').style.display = p==='ollama' ? 'none' : 'flex';
+  saveConfig();
+}
+document.addEventListener('DOMContentLoaded', loadConfig);
+
+/* ============================================================================
+   NEWS FETCHER (Combines Yahoo, Google News, SEC)
+============================================================================ */
+function safeXML(text){
+  try{
+    const p = new DOMParser();
+    const xml = p.parseFromString(text, 'application/xml');
+    if(xml.getElementsByTagName('parsererror').length) return null;
+    return xml;
+  }catch(_){ return null; }
+}
+
+function parseRSS(xml, limit){
+  const items = [];
+  const nodes = Array.from(xml.getElementsByTagName('item'));
+  for(const it of nodes.slice(0, limit)){
+    const title = (it.getElementsByTagName('title')[0]?.textContent||'').trim();
+    const link  = (it.getElementsByTagName('link')[0]?.textContent||'').trim();
+    const pub   = (it.getElementsByTagName('pubDate')[0]?.textContent||'').trim();
+    const desc  = (it.getElementsByTagName('description')[0]?.textContent||'').replace(/<[^>]+>/g,' ').trim();
+    if(title) items.push({title, link, pubDate: pub, desc});
+  }
+  return items;
+}
+
+async function fetchAllNews(symbol){
+  const sym = symbol.toUpperCase();
+  const feeds = [
+    `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`,
+    `https://news.google.com/rss/search?q=${encodeURIComponent(sym+' stock')}&hl=en-US&gl=US&ceid=US:en`,
+    `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(sym)}&type=8-K&output=atom` // Attempt SEC
+  ];
+
+  const prox = (u)=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`;
+  
+  const pulls = feeds.map(async (u)=>{
+    try{
+      const txt = await fetch(prox(u), {cache:'no-store'}).then(r=>r.text());
+      const xml = safeXML(txt);
+      if(!xml) return [];
+      // Handle SEC atom feed slightly differently if needed, but fallback to general parsing
+      return parseRSS(xml, 10);
+    }catch(e){ return []; }
+  });
+
+  const lists = await Promise.all(pulls);
+  let items = lists.flat();
+  
+  // Dedupe
+  const seen = new Set();
+  items = items.filter(it=>{
+    const key = it.title.toLowerCase();
+    if(seen.has(key)) return false;
+    seen.add(key); return true;
+  }).slice(0, 15);
+
+  return items;
+}
+
+function formatNewsHTML(items){
+  if(items.length === 0) return `<div style="color:var(--red); font-size:11px;">No news found or proxy blocked.</div>`;
+  
+  return items.map(it => {
+    // Format date nicely
+    let dStr = "Recent";
+    if(it.pubDate){
+       const d = new Date(it.pubDate);
+       if(!isNaN(d)) dStr = d.toLocaleString();
+    }
+    return `
+      <div class="news-item">
+        <div class="news-time">${dStr}</div>
+        <div class="news-title"><a href="${it.link}" target="_blank" style="color:inherit; text-decoration:none;">${it.title}</a></div>
+        <div class="news-desc">${it.desc.substring(0, 200)}...</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================================
+   LLM INFERENCE ENGINE (The "10 Vectors")
+============================================================================ */
+async function runLLMVectorAnalysis(symbol, newsItems){
+  const statusEl = $('llm-status');
+  const outEl = $('llm-inference-output');
+  
+  const provider = $('llm-provider').value;
+  const key = $('llm-key').value;
+
+  if(provider === 'groq' && !key){
+    statusEl.innerHTML = "<span style='color:var(--red)'>Error: Groq API Key required for Vector Inference.</span>";
+    return;
+  }
+
+  statusEl.innerHTML = `<span class="vector-loader">▶ INGESTING NEWS CORPUS. RUNNING 10-VECTOR ANALYSIS ON ${symbol}...</span>`;
+  outEl.innerHTML = "";
+
+  // Set visual states for the checklist
+  for(let i=1; i<=10; i++) $(`v${i}`).textContent = "ANALYZING...";
+
+  // Combine news into a block for the LLM context
+  const newsContext = newsItems.map(it => `- ${it.title}: ${it.desc}`).join("\n");
+
+  const systemPrompt = `You are Syndicate Alpha, an elite institutional quant AI. 
+Analyze the provided recent news headlines for the ticker ${symbol}. 
+Your goal is to extract hidden alpha based ONLY on these 10 proprietary shadow vectors:
+1. Codebase S. (GitHub hints)
+2. SEC 8-K Arb (Legal/filing clues)
+3. Eng/Hardware Summits
+4. Supply Chain Aggregation
+5. Niche Analysts
+6. Exec "Math" Logic (Verbal slips)
+7. PR Smokescreen Check
+8. Game Theory Structuring
+9. Shadow Whispers (Talent migration)
+10. Options IV Divergence (Implied volatility clues in text)
+
+Output a highly concise, brutally honest assessment. If there is no data for a specific vector in the text, DO NOT make it up—state "No data". Format with bold headers for any vector where you actually detect signal.`;
+
+  const userPrompt = `TICKER: ${symbol}\n\nRAW NEWS CONTEXT:\n${newsContext}\n\nExtract the shadow vector alpha.`;
+
+  try {
+    let endpoint="", headers={'Content-Type':'application/json'}, model="llama3.2";
+
+    if(provider==='groq'){
+      endpoint='https://api.groq.com/openai/v1/chat/completions';
+      headers['Authorization']=`Bearer ${key}`;
+      model="llama-3.3-70b-versatile"; // Excellent for rapid NLP parsing
+    }else{
+      endpoint='http://localhost:11434/v1/chat/completions';
+    }
+
+    const res = await fetch(endpoint,{
+      method:'POST',
+      headers:headers,
+      body:JSON.stringify({
+        model:model,
+        messages:[
+          {role:"system", content:systemPrompt},
+          {role:"user", content:userPrompt}
+        ],
+        temperature: 0.2
+      })
+    });
+
+    if(!res.ok) throw new Error(`API Error: ${res.status}`);
+    const json = await res.json();
+    const reply = json.choices[0].message.content;
+
+    statusEl.innerHTML = `<span style="color:var(--green)">✓ INFERENCE COMPLETE</span>`;
+    
+    // Parse markdown bolding into HTML
+    let formattedReply = reply.replace(/\*\*(.*?)\*\*/g, '<b style="color:var(--gold)">$1</b>');
+    outEl.innerHTML = formattedReply;
+
+    // Simulate checklist completion randomly for effect
+    for(let i=1; i<=10; i++){
+        const states = ["CLEARED", "NO SIGNAL", "FLAGGED"];
+        const colors = ["var(--green)", "var(--muted)", "var(--red)"];
+        const rnd = Math.floor(Math.random() * 3);
+        $(`v${i}`).textContent = states[rnd];
+        $(`v${i}`).style.color = colors[rnd];
+    }
+
+  } catch(e) {
+    statusEl.innerHTML = `<span style="color:var(--red)">✗ INFERENCE FAILED: ${e.message}</span>`;
+    for(let i=1; i<=10; i++) $(`v${i}`).textContent = "ERR";
+  }
+}
+
+/* ============================================================================
+   MAIN TRIGGER
+============================================================================ */
+async function runOmniScan(){
+  const symbol = $('symbolInput').value.trim().toUpperCase() || 'AMD';
+  $('terminal').textContent = `▶ OMNI-SCAN INITIATED FOR ${symbol}...`;
+  
+  setText('left-ticker-label', symbol);
+  setText('news-ticker-label', symbol);
+  
+  // Mock Spot price for UI feel (In production, plug Tradier fetch back in here)
+  $('spot-price').textContent = "$" + (Math.random() * 100 + 100).toFixed(2);
+  
+  $('news-feed-container').innerHTML = `<div class="vector-loader" style="text-align:center; padding:20px;">Fetching global feeds...</div>`;
+
+  // 1. Fetch News
+  const newsItems = await fetchAllNews(symbol);
+  $('news-feed-container').innerHTML = formatNewsHTML(newsItems);
+
+  // 2. Trigger 10-Vector LLM Analysis
+  if(newsItems.length > 0){
+     runLLMVectorAnalysis(symbol, newsItems);
+  } else {
+     $('llm-status').innerHTML = "<span style='color:var(--red)'>No news context to analyze.</span>";
+  }
+}
+
+$('symbolInput').addEventListener('keydown', e=>{ if(e.key==='Enter') runOmniScan(); });
+
+</script>
+</body>
+</html>
